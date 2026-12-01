@@ -56,6 +56,7 @@ const pct = x => {
 };
 const move = m => {
   if (m === 'new') return '<span class="new">NEW</span>';
+  if (m == null) return '<span class="eq">–<span class="sr">첫 집계</span></span>';
   if (m > 0) return `<span class="up">▲${m}<span class="sr">칸 상승</span></span>`;
   if (m < 0) return `<span class="dn">▼${-m}<span class="sr">칸 하락</span></span>`;
   return '<span class="eq">–<span class="sr">변동 없음</span></span>';
@@ -68,9 +69,15 @@ const webStep = r => {
   return `<span class="wd c-${up ? 'up' : 'dn'}">${up ? '▲' : '▼'}${Math.abs(r.webPrev - r.web).toLocaleString()}</span>`;
 };
 const webTxt = r => (r.web ? `#${r.web.toLocaleString()}` : '–');
+// 기본 소수 첫째. 이웃과 같아 보이면 둘째 자리까지만 늘린다. 값을 바꾸지 않는다.
 function shownScores(rows) {
-  const one = rows.map(r => r.scores.at(-1).toFixed(1));
-  return rows.map((r, i) => (one[i] === one[i - 1] || one[i] === one[i + 1] ? r.scores.at(-1).toFixed(2) : one[i]));
+  const at = d => rows.map(r => r.scores.at(-1).toFixed(d));
+  let shown = at(1);
+  for (const d of [2]) {
+    const finer = at(d);
+    shown = shown.map((s, i) => (s === shown[i - 1] || s === shown[i + 1] ? finer[i] : s));
+  }
+  return shown;
 }
 function spark(s, W = 72, H = 22) {
   if (!s || s.length < 2) return '<span class="eq">기록 쌓는 중</span>';
@@ -274,7 +281,7 @@ function method() {
 <li>전체 업체를 다시 줄 세우고 직전 순위와 비교해 ▲▼·NEW를 표시해요.</li>
 <li>같은 입력이면 항상 같은 결과가 나와요. 무작위 값은 쓰지 않아요.</li></ol></section>
 <section class="card"><h2>갱신과 표시</h2><ul class="small"><li>매일 1회 수집·계산해요. 마지막 갱신은 데이터가 실제로 바뀐 시각이에요.</li>
-<li>점수는 10점 만점, 소수 첫째 자리까지 보여 줘요. 두 업체가 같은 값으로 보일 때만 둘째 자리까지 보여 줘요.</li>
+<li>점수는 10점 만점, 소수 첫째 자리까지 보여 줘요. 이웃한 업체와 같은 값으로 보일 때만 둘째 자리까지 보여 줘요. 그래도 같으면 미리 정해 둔 동점 규칙으로 순서를 정해요.</li>
 <li>등락 색은 오르면 빨강 ▲, 내리면 파랑 ▼이에요.</li></ul></section>
 <section class="card"><h2>자주 묻는 질문</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></section>
 </div>`;
