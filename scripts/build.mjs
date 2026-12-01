@@ -64,7 +64,8 @@ const icon = (v, pre = '', size = 24) => fs.existsSync(`assets/icons/${v.id}.web
   : `<span class="ini" aria-hidden="true">${esc(v.name[0])}</span>`;
 // 순위표·혜택표 업체 표시: 공식 PC 로고가 있으면 로고(대체텍스트=업체명), 없으면 아이콘+업체명
 const brand = (v, href, pre = '') => hasLogo(v)
-  ? `<a class="nm wl" href="${href}"><img class="lg-${v.id}" src="${pre}i/l-${v.id}.webp" alt="${esc(v.name)}" width="${LOGO[v.id].w}" height="${LOGO[v.id].h}" loading="lazy"></a>`
+  ? `<a class="nm wl" href="${href}"><img class="lg-${v.id}" src="${pre}i/l-${v.id}.webp" alt="${esc(v.name)}" `
+    + `width="${LOGO[v.id].w}" height="${LOGO[v.id].h}" loading="lazy"></a>`
   : `<span class="vin">${icon(v, pre)}<a class="nm" href="${href}">${esc(v.name)}</a></span>`;
 const visible = id => (B[id] || [])
   .filter(b => b.status !== 'ended' && !(b.expiresAt && b.expiresAt < todayKst()));
@@ -196,6 +197,7 @@ function board(rows) {
 <div><h2>웹 순위 많이 내린 곳</h2><ol class="mov">${byW.filter(r => webPct(r) < 0).reverse().slice(0, 3).map(li).join('')}</ol></div>
 </section>`;
 }
+const webNote = '<p class="note">점수 기록이 1주일치 쌓이기 전까지 흐름 칸은 실측 웹 순위(Tranco)로 보여 드려요.</p>';
 function home() {
   const month = ym(R ? kst(R.updatedAt) : todayKst());
   const rows = R?.rows || [];
@@ -228,7 +230,7 @@ function home() {
     itemListElement: rows.map(r => ({ '@type': 'ListItem', position: r.rank, name: byId(r.id).name, url: `v/${r.id}.html` })) };
   const body = `<div class="wrap">${statusLine()}<h1>${month} 웹하드 순위</h1>
 ${R ? board(rows) : ''}<p class="lede">웹하드 ${rows.length || V.length}곳을 공개 지표로 매일 비교해요.
-<a href="method.html">계산 기준 보기</a></p>${table}${useWeb() && R ? '<p class="note">점수 기록이 1주일치 쌓이기 전까지 흐름 칸은 실측 웹 순위(Tranco)로 보여 드려요.</p>' : ''}
+<a href="method.html">계산 기준 보기</a></p>${table}${useWeb() && R ? webNote : ''}
 ${rows.some(r => r.ad) ? adNote : ''}</div>`;
   write('index.html', page({ title: `${month} 웹하드 순위 · 추천 비교 | 웹하드인덱스`, ld, body,
     desc: `${month} 웹하드 순위를 웹 트래픽과 앱 다운로드 지표로 매일 비교해요. `
@@ -258,7 +260,8 @@ ${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 
     const mark = hasLogo(o)
       ? `<img class="lg-${o.id}" src="../i/l-${o.id}.webp" alt="" width="${LOGO[o.id].w}" height="${LOGO[o.id].h}" loading="lazy">`
       : icon(o, '../', 32);
-    return `<li><a href="${o.id}.html"><span class="ologo">${mark}</span><span class="oname"><span class="orank">${x.rank}위</span> ${esc(o.name)}</span></a></li>`; }).join('');
+    return `<li><a href="${o.id}.html"><span class="ologo">${mark}</span>`
+      + `<span class="oname"><span class="orank">${x.rank}위</span> ${esc(o.name)}</span></a></li>`; }).join('');
   const body = `<div class="wrap">${head}${kpi}<div class="dgrid">${trend}
 <section class="card"><h2>가입 혜택·이벤트</h2>${benHtml}
 <p><a class="btn" href="../go/${v.id}.html" rel="nofollow">공식 사이트로 이동</a></p></section>
@@ -266,7 +269,10 @@ ${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 
 <li><b>웹 순위</b>: Tranco 목록의 등록 도메인 순위예요. 숫자가 작을수록 방문이 많아요.</li>
 <li><b>Play 다운로드</b>: Google Play 한국 기준 다운로드 구간의 하한값이에요.</li></ul>
 <p class="small"><a href="../method.html">계산 기준 자세히 보기</a></p></section>
-</div><section class="card others"><div class="ohead"><h2>다른 업체 보기</h2><div class="onav" hidden><button type="button" data-d="-1" aria-label="이전 업체">‹</button><button type="button" data-d="1" aria-label="다음 업체">›</button></div></div>\n<ul class="orow">${others}</ul></section></div>`;
+</div><section class="card others"><div class="ohead"><h2>다른 업체 보기</h2><div class="onav" hidden>
+<button type="button" data-d="-1" aria-label="이전 업체">‹</button>
+<button type="button" data-d="1" aria-label="다음 업체">›</button></div></div>
+<ul class="orow">${others}</ul></section></div>`;
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '웹하드 순위', item: '../' },
     { '@type': 'ListItem', position: 2, name: v.name }] };
