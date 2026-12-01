@@ -107,3 +107,8 @@ font:inherit;border-radius:var(--r)}
 .skip{padding:12px 16px}.vend .nm{display:inline-block;padding:2px 0;min-height:24px}
 .board .first{margin:0;font-size:14px;color:#e8eef3}
 .wchart{width:100%;height:auto}.wchart polyline{fill:none;stroke:var(--up);stroke-width:2}.wchart text{font-size:11px;fill:var(--muted)}
+.wl{display:inline-flex;align-items:center;min-height:32px}
+.wl img{height:28px;width:auto;max-width:132px;object-fit:contain;background:#fff;padding:2px 5px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+.top .wl img{height:34px;max-width:150px}
+.dhead .dlogo{height:44px;width:auto;max-width:200px;background:#fff;padding:4px 8px;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.vin{display:inline-flex;align-items:center;gap:8px}

@@ -46,6 +46,11 @@ let SHOWN = {};
 const icon = (v, pre = '', size = 24) => fs.existsSync(`assets/icons/${v.id}.webp`)
   ? `<img src="${pre}i/i-${v.id}.webp" alt="" width="${size}" height="${size}" loading="lazy">`
   : `<span class="ini" aria-hidden="true">${esc(v.name[0])}</span>`;
+// 순위표·혜택표 업체 표시: 공식 PC 로고가 있으면 로고(대체텍스트=업체명), 없으면 아이콘+업체명
+const hasLogo = v => fs.existsSync(`assets/logos/${v.id}.webp`);
+const brand = (v, href, pre = '') => hasLogo(v)
+  ? `<a class="nm wl" href="${href}"><img src="${pre}i/l-${v.id}.webp" alt="${esc(v.name)}" height="28" loading="lazy"></a>`
+  : `<span class="vin">${icon(v, pre)}<a class="nm" href="${href}">${esc(v.name)}</a></span>`;
 const visible = id => (B[id] || [])
   .filter(b => b.status !== 'ended' && !(b.expiresAt && b.expiresAt < todayKst()));
 const benText = b => `${esc(b.text)}${b.status === 'verified' ? '' : ' <span class="chk">(확인 필요)</span>'}`;
@@ -170,7 +175,7 @@ function home() {
     return `<tr class="${r.rank <= 3 ? 'top' : ''}" data-rank="${r.rank}" data-sd="${sd(r)}" `
       + `data-web="${webPct(r).toFixed(3)}" data-tr="${r.trendPct ?? -1e9}" data-dl="${r.dlMin ?? 0}">
 <td class="rk"><span>${r.rank}</span></td><td class="mv">${move(r.move)}</td>
-<td><div class="vend">${icon(v)}<div><a class="nm" href="v/${v.id}.html">${esc(v.name)}</a>`
+<td><div class="vend"><div>${brand(v, `v/${v.id}.html`)}`
       + `${r.ad ? ' <span class="ad">광고·제휴</span>' : ''}
 <div class="sub">웹 ${webTxt(r)} · 앱 ${esc(r.dl ?? '없음')}</div></div></div></td>
 <td class="num sc fl-${cls(sd(r))}">${shown[i]}<small>/10</small><span class="chg c-${cls(sd(r))}">`
@@ -202,10 +207,9 @@ ${R ? board(rows) : ''}<p class="lede">웹하드 ${rows.length || V.length}곳�
 function detail(v) {
   const r = R?.rows.find(x => x.id === v.id);
   const ben = visible(v.id);
-  const logo = fs.existsSync(`assets/logos/${v.id}.webp`)
-    ? `<img class="hlogo" src="../i/l-${v.id}.webp" alt="${esc(v.name)} 로고" height="32">` : '';
-  const head = `<div class="dhead">${icon(v, '../', 56)}<div><p class="crumb"><a href="../">순위</a> › ${esc(v.name)}</p>
-<h1>${esc(v.name)} ${r ? `<span class="drk">${r.rank}위</span>` : ''}</h1>${logo}</div></div>`;
+  const mark = hasLogo(v) ? `<img class="dlogo" src="../i/l-${v.id}.webp" alt="" height="44">` : icon(v, '../', 56);
+  const head = `<div class="dhead">${mark}<div><p class="crumb"><a href="../">순위</a> › ${esc(v.name)}</p>
+<h1>${esc(v.name)} ${r ? `<span class="drk">${r.rank}위</span>` : ''}</h1></div></div>`;
   const kpi = !r ? '<p class="eq">아직 순위가 계산되지 않았어요.</p>' : `<dl class="kpis">
 <div><dt>종합 점수</dt><dd><b>${SHOWN[r.id]}</b>/10 <span class="c-${cls(sd(r))}">${signed(sd(r), 1) || '0.0'}</span></dd></div>
 <div><dt>순위 변동</dt><dd>${move(r.move)}</dd></div>
@@ -258,8 +262,8 @@ function benefits() {
   const rows = order.map(id => {
     const v = byId(id), list = visible(id);
     const cell = k => list.filter(b => b.kind === k).map(benText).join('<br>') || '<span class="eq">미확인</span>';
-    return `<tr data-k="${[...new Set(list.map(b => b.kind))].join(' ')}"><td><div class="vend">${icon(v)}`
-      + `<a class="nm" href="v/${id}.html">${esc(v.name)}</a></div></td><td>${cell('join')}</td><td>${cell('event')}</td></tr>`;
+    return `<tr data-k="${[...new Set(list.map(b => b.kind))].join(' ')}"><td><div class="vend">${brand(v, `v/${id}.html`)}</div></td>`
+      + `<td>${cell('join')}</td><td>${cell('event')}</td></tr>`;
   }).join('\n');
   const body = `<div class="wrap"><h1>웹하드 가입 혜택·이벤트 모음</h1>
 <p class="lede">업체가 공개한 가입 혜택과 이벤트예요. 단위(P·B 등)가 달라 금액으로 비교하지 않아요.
