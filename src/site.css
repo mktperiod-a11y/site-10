@@ -105,3 +105,21 @@ font:inherit;border-radius:var(--r)}
 @media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpis div:last-child{grid-column:1/-1}
 .dgrid{grid-template-columns:1fr}.btab td{vertical-align:top}}
 .skip{padding:12px 16px}.vend .nm{display:inline-block;padding:2px 0;min-height:24px}
+.board .first{margin:0;font-size:14px;color:#e8eef3}
+.wchart{width:100%;height:auto}.wchart polyline{fill:none;stroke:var(--up);stroke-width:2}.wchart text{font-size:11px;fill:var(--muted)}
+.wl{display:inline-flex;align-items:center;min-height:32px}
+.wl img{height:28px;width:auto;max-width:132px;object-fit:contain;background:#fff;
+padding:2px 5px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+.top .wl img{height:34px;max-width:150px}
+.dhead .dlogo{height:44px;width:auto;max-width:200px;background:#fff;padding:4px 8px;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.vin{display:inline-flex;align-items:center;gap:8px}
+/* 가독성: 행 간격 넓힘, 1~3위는 배경 대신 왼쪽 강조선 + 진한 배지 */
+.grid td{padding:14px 10px}
+.grid tbody tr+tr td{border-top:1px solid var(--line)}
+.grid tbody tr:hover td{background:var(--head)}
+.top td{background:var(--surface);padding-top:18px;padding-bottom:18px}
+.top td:first-child{box-shadow:inset 4px 0 0 var(--key)}
+.top .rk span{background:var(--ink);color:var(--key);font-size:15px;width:30px;height:30px}
+.chg{margin-top:3px}.wd{margin-top:3px}
+@media (max-width:760px){.grid td{padding:12px 6px}.top td{padding-top:14px;padding-bottom:14px}}
+@media (max-width:1100px){.c-sp{display:none}}@media (max-width:900px){.c-ben{display:none}}

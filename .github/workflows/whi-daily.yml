@@ -27,6 +27,9 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - name: 웹 순위 과거 기록 채우기 (없는 날짜만)
+        continue-on-error: true
+        run: node scripts/backfill-tranco.mjs
       - name: 지표 수집
         run: node scripts/collect.mjs
       - name: 순위 계산

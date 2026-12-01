@@ -8,6 +8,7 @@ const V = read(process.env.VENDORS || 'data/vendors.json');
 const B = read(process.env.BENEFITS || 'data/benefits.json').items;
 const RES = process.env.RESULTS || 'data/results/latest.json';
 const R = fs.existsSync(RES) ? read(RES) : null;
+const TR = fs.existsSync('data/tranco.json') ? read('data/tranco.json') : {};
 const OUT = 'dist';
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(`${OUT}/v`, { recursive: true });
@@ -45,6 +46,11 @@ let SHOWN = {};
 const icon = (v, pre = '', size = 24) => fs.existsSync(`assets/icons/${v.id}.webp`)
   ? `<img src="${pre}i/i-${v.id}.webp" alt="" width="${size}" height="${size}" loading="lazy">`
   : `<span class="ini" aria-hidden="true">${esc(v.name[0])}</span>`;
+// 순위표·혜택표 업체 표시: 공식 PC 로고가 있으면 로고(대체텍스트=업체명), 없으면 아이콘+업체명
+const hasLogo = v => fs.existsSync(`assets/logos/${v.id}.webp`);
+const brand = (v, href, pre = '') => hasLogo(v)
+  ? `<a class="nm wl" href="${href}"><img src="${pre}i/l-${v.id}.webp" alt="${esc(v.name)}" height="28" loading="lazy"></a>`
+  : `<span class="vin">${icon(v, pre)}<a class="nm" href="${href}">${esc(v.name)}</a></span>`;
 const visible = id => (B[id] || [])
   .filter(b => b.status !== 'ended' && !(b.expiresAt && b.expiresAt < todayKst()));
 const benText = b => `${esc(b.text)}${b.status === 'verified' ? '' : ' <span class="chk">(확인 필요)</span>'}`;
@@ -61,7 +67,7 @@ const move = m => {
   if (m < 0) return `<span class="dn">▼${-m}<span class="sr">칸 하락</span></span>`;
   return '<span class="eq">–<span class="sr">변동 없음</span></span>';
 };
-const sd = r => (r.scores?.length > 1 ? +(r.scores.at(-1) - r.scores.at(-2)).toFixed(2) : 0);
+const sd = r => (r.scores?.length > 1 ? +(r.scores.at(-1).toFixed(1) - r.scores.at(-2).toFixed(1)).toFixed(1) : 0);
 const webPct = r => (r.web && r.webPrev ? (r.webPrev - r.web) / r.webPrev * 100 : 0);
 const webStep = r => {
   if (!r.web || !r.webPrev || r.web === r.webPrev) return '<span class="wd c-eq">–</span>';
@@ -69,27 +75,19 @@ const webStep = r => {
   return `<span class="wd c-${up ? 'up' : 'dn'}">${up ? '▲' : '▼'}${Math.abs(r.webPrev - r.web).toLocaleString()}</span>`;
 };
 const webTxt = r => (r.web ? `#${r.web.toLocaleString()}` : '–');
-// 기본 소수 첫째. 이웃과 같아 보이면 둘째 자리까지만 늘린다. 값을 바꾸지 않는다.
-function shownScores(rows) {
-  const at = d => rows.map(r => r.scores.at(-1).toFixed(d));
-  let shown = at(1);
-  for (const d of [2]) {
-    const finer = at(d);
-    shown = shown.map((s, i) => (s === shown[i - 1] || s === shown[i + 1] ? finer[i] : s));
-  }
-  return shown;
-}
+// 점수는 항상 소수 첫째 자리까지만 보여 준다(소유자 지정).
+function shownScores(rows) { return rows.map(r => r.scores.at(-1).toFixed(1)); }
 function spark(s, W = 72, H = 22) {
   if (!s || s.length < 2) return '<span class="eq">기록 쌓는 중</span>';
   const mx = Math.max(...s), mn = Math.min(...s), span = Math.max(mx - mn, 0.5), mid = (mx + mn) / 2;
   const pts = s.map((v, i) => `${(i * W / (s.length - 1)).toFixed(1)},${(H / 2 - (v - mid) * (H - 4) / span).toFixed(1)}`);
   const dir = s.at(-1) - s[0], c = dir > 0.005 ? 'u' : dir < -0.005 ? 'd' : 'z';
   return `<svg class="spark ${c}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" `
-    + `aria-label="최근 ${s.length}회 점수 ${s[0]}점에서 ${s.at(-1)}점"><polyline points="${pts.join(' ')}"/></svg>`;
+    + `aria-label="최근 ${s.length}회 점수 ${s[0].toFixed(1)}점에서 ${s.at(-1).toFixed(1)}점"><polyline points="${pts.join(' ')}"/></svg>`;
 }
 // 상세용 큰 추이: 순위(계단) + 점수 표
 function rankChart(h) {
-  if (!h || h.length < 2) return '<p class="eq">순위 기록을 쌓는 중이에요.</p>';
+  if (!h || h.length < 2) return '<p class="eq">순위 기록을 쌓는 중이에요. 매일 1회 갱신될 때마다 흐름이 이어져요.</p>';
   const W = 560, H = 110, n = h.length, top = Math.max(1, Math.min(...h) - 1), mx = Math.max(...h) + 1;
   const x = i => 34 + i * (W - 54) / (n - 1), y = r => 12 + (r - top) * (H - 28) / (mx - top);
   const d = h.map((r, i) => `${i ? `H${x(i).toFixed(1)}` : `M${x(0).toFixed(1)},${y(r).toFixed(1)}`}V${y(r).toFixed(1)}`).join('');
@@ -97,6 +95,23 @@ function rankChart(h) {
   return `<svg class="rchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 ${n}회 순위 ${h.join(', ')}위">`
     + `<text x="4" y="${y(top) + 4}">${top}위</text><text x="4" y="${y(mx) + 4}">${mx}위</text>`
     + `<path d="${d}"/>${dots}</svg>`;
+}
+
+// 웹 순위 실측 흐름(Tranco, 최근 90일). 순위는 로그 척도, 위쪽이 상위.
+function webChart(v) {
+  const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-90);
+  if (ds.length < 2) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
+  const W = 560, H = 120, ys = ds.map(d => Math.log10(h[d]));
+  const lo = Math.min(...ys), hi = Math.max(...ys), span = Math.max(hi - lo, 0.05);
+  const x = i => 40 + i * (W - 52) / (ds.length - 1), y = l => 10 + (l - lo) * (H - 30) / span;
+  const pts = ys.map((l, i) => `${x(i).toFixed(1)},${y(l).toFixed(1)}`).join(' ');
+  const best = Math.min(...ds.map(d => h[d])), worst = Math.max(...ds.map(d => h[d]));
+  return `<svg class="wchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ds[0]}부터 ${ds.at(-1)}까지 웹 순위 `
+    + `${h[ds[0]].toLocaleString()}위에서 ${h[ds.at(-1)].toLocaleString()}위, 최고 ${best.toLocaleString()}위">`
+    + `<text x="2" y="${y(lo) + 4}">#${best.toLocaleString()}</text><text x="2" y="${y(lo + span) + 4}">#${worst.toLocaleString()}</text>`
+    + `<polyline points="${pts}"/><text x="40" y="${H - 2}">${ds[0].slice(5)}</text>`
+    + `<text x="${W - 12}" y="${H - 2}" text-anchor="end">${ds.at(-1).slice(5)}</text></svg>`
+    + `<p class="small">${ds.length}일 실측 · 출처 Tranco 공개 목록 · 숫자가 작을수록 방문이 많아요</p>`;
 }
 
 function page({ title, desc, body, pre = '', noindex = false, ld = null, script = true }) {
@@ -133,13 +148,17 @@ function statusLine() {
 
 // ── 홈 ───────────────────────────────────────────────
 function board(rows) {
+  if (rows.every(r => (r.scores?.length || 0) < 2)) {
+    return '<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>전일 대비 점수</h2>'
+      + '<p class="first">첫 집계예요. 다음 갱신부터 전일 대비 등락을 보여 드려요.</p></div></section>';
+  }
   const up = rows.filter(r => sd(r) > 0).length, dn = rows.filter(r => sd(r) < 0).length;
   const byW = rows.filter(r => webPct(r)).sort((a, b) => webPct(b) - webPct(a));
   const li = r => `<li><a href="v/${r.id}.html">${esc(byId(r.id).name)}</a><span class="${webPct(r) > 0 ? 'u' : 'd'}">`
     + `${webPct(r) > 0 ? '▲' : '▼'}${Math.abs(webPct(r)).toFixed(1)}% `
     + `<small>(${Math.abs(r.webPrev - r.web).toLocaleString()}계단)</small></span></li>`;
   return `<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>전일 대비 점수</h2><div class="mkt">
-<span class="u"><b>${up}</b>상승</span><span class="z"><b>${rows.length - up - dn}</b>보합</span>
+<span class="u"><b>${up}</b>상승</span>
 <span class="d"><b>${dn}</b>하락</span></div></div>
 <div><h2>웹 순위 급등 (전일비)</h2><ol class="mov">${byW.filter(r => webPct(r) > 0).slice(0, 3).map(li).join('')}</ol></div>
 <div><h2>웹 순위 급락 (전일비)</h2><ol class="mov">${byW.filter(r => webPct(r) < 0).reverse().slice(0, 3).map(li).join('')}</ol></div>
@@ -156,11 +175,11 @@ function home() {
     return `<tr class="${r.rank <= 3 ? 'top' : ''}" data-rank="${r.rank}" data-sd="${sd(r)}" `
       + `data-web="${webPct(r).toFixed(3)}" data-tr="${r.trendPct ?? -1e9}" data-dl="${r.dlMin ?? 0}">
 <td class="rk"><span>${r.rank}</span></td><td class="mv">${move(r.move)}</td>
-<td><div class="vend">${icon(v)}<div><a class="nm" href="v/${v.id}.html">${esc(v.name)}</a>`
+<td><div class="vend"><div>${brand(v, `v/${v.id}.html`)}`
       + `${r.ad ? ' <span class="ad">광고·제휴</span>' : ''}
 <div class="sub">웹 ${webTxt(r)} · 앱 ${esc(r.dl ?? '없음')}</div></div></div></td>
 <td class="num sc fl-${cls(sd(r))}">${shown[i]}<small>/10</small><span class="chg c-${cls(sd(r))}">`
-      + `${sd(r) ? signed(sd(r), 2) : '0.00'}</span></td>
+      + `${sd(r) ? signed(sd(r), 1) : '0.0'}</span></td>
 <td class="num c-web fl-${cls(webPct(r))}">${webTxt(r)}${webStep(r)}</td>
 <td class="num c-tr">${r.trendPct == null ? '–' : pct(r.trendPct)}</td>
 <td class="num c-dl">${esc(dl)}</td><td class="c-sp">${spark(r.scores)}</td>
@@ -188,19 +207,19 @@ ${R ? board(rows) : ''}<p class="lede">웹하드 ${rows.length || V.length}곳�
 function detail(v) {
   const r = R?.rows.find(x => x.id === v.id);
   const ben = visible(v.id);
-  const logo = fs.existsSync(`assets/logos/${v.id}.webp`)
-    ? `<img class="hlogo" src="../i/l-${v.id}.webp" alt="${esc(v.name)} 로고" height="32">` : '';
-  const head = `<div class="dhead">${icon(v, '../', 56)}<div><p class="crumb"><a href="../">순위</a> › ${esc(v.name)}</p>
-<h1>${esc(v.name)} ${r ? `<span class="drk">${r.rank}위</span>` : ''}</h1>${logo}</div></div>`;
+  const mark = hasLogo(v) ? `<img class="dlogo" src="../i/l-${v.id}.webp" alt="" height="44">` : icon(v, '../', 56);
+  const head = `<div class="dhead">${mark}<div><p class="crumb"><a href="../">순위</a> › ${esc(v.name)}</p>
+<h1>${esc(v.name)} ${r ? `<span class="drk">${r.rank}위</span>` : ''}</h1></div></div>`;
   const kpi = !r ? '<p class="eq">아직 순위가 계산되지 않았어요.</p>' : `<dl class="kpis">
-<div><dt>종합 점수</dt><dd><b>${SHOWN[r.id]}</b>/10 <span class="c-${cls(sd(r))}">${signed(sd(r), 2) || '0.00'}</span></dd></div>
+<div><dt>종합 점수</dt><dd><b>${SHOWN[r.id]}</b>/10 <span class="c-${cls(sd(r))}">${signed(sd(r), 1) || '0.0'}</span></dd></div>
 <div><dt>순위 변동</dt><dd>${move(r.move)}</dd></div>
 <div><dt>웹 순위 (Tranco)</dt><dd>${webTxt(r)} ${webStep(r)}</dd></div>
 <div><dt>3주 상승세</dt><dd>${r.trendPct == null ? '–' : pct(r.trendPct)}</dd></div>
 <div><dt>Play 다운로드</dt><dd>${esc(r.dl ?? '앱 없음')}</dd></div></dl>
 ${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 오늘 순위에는 운영 기준이 일부 더해졌어요. 참고 순위로 봐 주세요.</p>` : ''}`;
-  const trend = !r ? '' : `<section class="card"><h2>최근 ${r.history.length}회 순위 흐름</h2>${rankChart(r.history)}
-<p class="small">점수: ${r.scores.map(s => s.toFixed(2)).join(' → ')}</p></section>`;
+  const trend = `<section class="card"><h2>웹 순위 흐름 (최근 90일 실측)</h2>${webChart(v)}</section>`
+    + (!r ? '' : `<section class="card"><h2>웹하드인덱스 순위 흐름 (최근 ${r.history.length}회)</h2>${rankChart(r.history)}
+<p class="small">점수: ${r.scores.map(s => s.toFixed(1)).join(' → ')}</p></section>`);
   const benHtml = ben.length ? `<ul class="blist">${ben.map(b => `<li><span class="kind">${b.kind === 'join' ? '가입' : '이벤트'}</span>`
     + `${benText(b)}${b.conditions ? `<span class="small"> · ${esc(b.conditions)}</span>` : ''}</li>`).join('')}</ul>`
     : '<p class="eq">확인된 혜택 정보가 없어요. 혜택이 없다는 뜻은 아니에요.</p>';
@@ -243,8 +262,8 @@ function benefits() {
   const rows = order.map(id => {
     const v = byId(id), list = visible(id);
     const cell = k => list.filter(b => b.kind === k).map(benText).join('<br>') || '<span class="eq">미확인</span>';
-    return `<tr data-k="${[...new Set(list.map(b => b.kind))].join(' ')}"><td><div class="vend">${icon(v)}`
-      + `<a class="nm" href="v/${id}.html">${esc(v.name)}</a></div></td><td>${cell('join')}</td><td>${cell('event')}</td></tr>`;
+    return `<tr data-k="${[...new Set(list.map(b => b.kind))].join(' ')}"><td><div class="vend">${brand(v, `v/${id}.html`)}</div></td>`
+      + `<td>${cell('join')}</td><td>${cell('event')}</td></tr>`;
   }).join('\n');
   const body = `<div class="wrap"><h1>웹하드 가입 혜택·이벤트 모음</h1>
 <p class="lede">업체가 공개한 가입 혜택과 이벤트예요. 단위(P·B 등)가 달라 금액으로 비교하지 않아요.
@@ -270,18 +289,13 @@ function method() {
   const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => (
     { '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   const body = `<div class="wrap narrow"><h1>웹하드 순위 계산 기준</h1>
-<section class="card"><h2>쓰는 지표 (3개)</h2><table class="grid"><thead><tr><th scope="col">지표</th><th scope="col">출처</th>
-<th scope="col">의미</th></tr></thead><tbody>
-<tr><td>웹 순위</td><td>Tranco 목록</td><td>등록 도메인의 웹 트래픽 순위. 작을수록 방문이 많아요.</td></tr>
-<tr><td>웹 순위 상승세</td><td>Tranco 이력</td><td>3주 전 대비 웹 순위 변화율. 급변은 상한을 두어 한 지표가 독차지하지 않게 해요.</td></tr>
-<tr><td>Play 다운로드 구간</td><td>Google Play(한국)</td><td>다운로드 구간 하한값. 앱이 없으면 0으로 계산해요.</td></tr>
-</tbody></table><p class="small">앱 평점·평가 수, 혜택 크기는 점수에 넣지 않아요.</p></section>
 <section class="card"><h2>계산 순서</h2><ol class="small"><li>지표마다 업체 간 비교가 가능한 값으로 바꿔요.</li>
 <li>지표별 비중을 곱해 더하고, 하루 사이 급격한 출렁임을 줄이도록 직전 점수와 섞어요.</li>
 <li>전체 업체를 다시 줄 세우고 직전 순위와 비교해 ▲▼·NEW를 표시해요.</li>
-<li>같은 입력이면 항상 같은 결과가 나와요. 무작위 값은 쓰지 않아요.</li></ol></section>
+<li>같은 입력이면 항상 같은 결과가 나와요. 무작위 값은 쓰지 않아요.</li></ol>
+<p class="small">웹 순위 데이터 출처: Tranco (tranco-list.eu)</p></section>
 <section class="card"><h2>갱신과 표시</h2><ul class="small"><li>매일 1회 수집·계산해요. 마지막 갱신은 데이터가 실제로 바뀐 시각이에요.</li>
-<li>점수는 10점 만점, 소수 첫째 자리까지 보여 줘요. 이웃한 업체와 같은 값으로 보일 때만 둘째 자리까지 보여 줘요. 그래도 같으면 미리 정해 둔 동점 규칙으로 순서를 정해요.</li>
+<li>점수는 10점 만점, 소수 첫째 자리까지 보여 줘요. 점수가 같게 보여도 순서는 내부 계산값과 미리 정해 둔 동점 규칙으로 정해요.</li>
 <li>등락 색은 오르면 빨강 ▲, 내리면 파랑 ▼이에요.</li></ul></section>
 <section class="card"><h2>자주 묻는 질문</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></section>
 </div>`;
