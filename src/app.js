@@ -41,6 +41,17 @@
     }
   }
 
+  // 다른 업체 보기: 넘칠 때만 좌우 버튼 표시
+  var row = document.querySelector('.orow'), nav = document.querySelector('.onav');
+  if (row && nav) {
+    var sync = function () { nav.hidden = row.scrollWidth <= row.clientWidth + 2; };
+    sync(); window.addEventListener('resize', sync);
+    nav.addEventListener('click', function (e) {
+      var bt = e.target.closest('button'); if (!bt) return;
+      row.scrollBy({ left: +bt.getAttribute('data-d') * row.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+
   var f = document.querySelector('.filters');
   if (f) {
     f.hidden = false;

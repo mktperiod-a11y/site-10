@@ -47,7 +47,7 @@ for (const v of V) {
   if (w > 128) { w = 128; h = w / a; }
   LOGO[v.id] = { w: Math.round(w), h: Math.round(h) };
 }
-const logoCss = Object.entries(LOGO).map(([id, s]) => `.vend .lg-${id}{width:${s.w}px;height:${s.h}px}`).join('\n');
+const logoCss = Object.entries(LOGO).map(([id, s]) => `.vend .lg-${id},.orow .lg-${id}{width:${s.w}px;height:${s.h}px}`).join('\n');
 const CSS = asset('site.css', Buffer.concat([fs.readFileSync('src/site.css'), Buffer.from('\n' + logoCss + '\n')]));
 const APP = asset('app.js', fs.readFileSync('src/app.js'));
 const GO = asset('go.js', fs.readFileSync('src/go.js'));
@@ -254,8 +254,11 @@ ${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 
   const benHtml = ben.length ? `<ul class="blist">${ben.map(b => `<li><span class="kind">${b.kind === 'join' ? '가입' : '이벤트'}</span>`
     + `${benText(b)}${b.conditions ? `<span class="small"> · ${esc(b.conditions)}</span>` : ''}</li>`).join('')}</ul>`
     : '<p class="eq">확인된 혜택 정보가 없어요. 혜택이 없다는 뜻은 아니에요.</p>';
-  const others = (R?.rows || []).filter(x => x.id !== v.id).slice(0, 10)
-    .map(x => `<li><a href="${x.id}.html">${x.rank}위 ${esc(byId(x.id).name)}</a></li>`).join('');
+  const others = (R?.rows || []).filter(x => x.id !== v.id).map(x => { const o = byId(x.id);
+    const mark = hasLogo(o)
+      ? `<img class="lg-${o.id}" src="../i/l-${o.id}.webp" alt="" width="${LOGO[o.id].w}" height="${LOGO[o.id].h}" loading="lazy">`
+      : icon(o, '../', 32);
+    return `<li><a href="${o.id}.html"><span class="ologo">${mark}</span><span class="oname"><span class="orank">${x.rank}위</span> ${esc(o.name)}</span></a></li>`; }).join('');
   const body = `<div class="wrap">${head}${kpi}<div class="dgrid">${trend}
 <section class="card"><h2>가입 혜택·이벤트</h2>${benHtml}
 <p><a class="btn" href="../go/${v.id}.html" rel="nofollow">공식 사이트로 이동</a></p></section>
@@ -263,7 +266,7 @@ ${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 
 <li><b>웹 순위</b>: Tranco 목록의 등록 도메인 순위예요. 숫자가 작을수록 방문이 많아요.</li>
 <li><b>Play 다운로드</b>: Google Play 한국 기준 다운로드 구간의 하한값이에요.</li></ul>
 <p class="small"><a href="../method.html">계산 기준 자세히 보기</a></p></section>
-<section class="card"><h2>다른 업체 보기</h2><ul class="olist">${others}</ul></section></div></div>`;
+</div><section class="card others"><div class="ohead"><h2>다른 업체 보기</h2><div class="onav" hidden><button type="button" data-d="-1" aria-label="이전 업체">‹</button><button type="button" data-d="1" aria-label="다음 업체">›</button></div></div>\n<ul class="orow">${others}</ul></section></div>`;
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '웹하드 순위', item: '../' },
     { '@type': 'ListItem', position: 2, name: v.name }] };

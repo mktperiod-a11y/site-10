@@ -164,3 +164,16 @@ background:var(--ink);color:var(--surface);font-weight:700;font-size:13px;text-d
 .rk{font-size:17px;color:var(--muted)}
 .top .bchip{background:var(--ad-bg);color:var(--ad)}
 @media (max-width:760px){.top .sc{font-size:24px}.top .rk span{font-size:24px}}
+/* 상세: 다른 업체 보기 가로 목록(넘치면 좌우로 넘김) */
+.others{margin-bottom:24px}
+.ohead{display:flex;align-items:center;justify-content:space-between}
+.onav{display:flex;gap:6px}
+.onav button{width:44px;height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:50%;font-size:20px;cursor:pointer}
+.orow{list-style:none;margin:0;padding:4px 0 8px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.orow li{flex:0 0 auto;scroll-snap-align:start}
+.orow a{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;width:168px;min-height:104px;
+padding:14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+.orow a:hover{border-color:var(--ink)}
+.ologo{display:flex;align-items:center;height:40px}.ologo img{max-width:136px}
+.orank{color:var(--muted);font-weight:700;margin-right:2px}
+.card .orow a{color:var(--ink)}
