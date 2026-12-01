@@ -47,7 +47,8 @@ for (const v of V) {
   if (w > 128) { w = 128; h = w / a; }
   LOGO[v.id] = { w: Math.round(w), h: Math.round(h) };
 }
-const logoCss = Object.entries(LOGO).map(([id, s]) => `.vend .lg-${id},.orow .lg-${id},.hid .lg-${id}{width:${s.w}px;height:${s.h}px}`).join('\n');
+const logoCss = Object.entries(LOGO)
+  .map(([id, s]) => `.vend .lg-${id},.orow .lg-${id},.hid .lg-${id}{width:${s.w}px;height:${s.h}px}`).join('\n');
 const CSS = asset('site.css', Buffer.concat([fs.readFileSync('src/site.css'), Buffer.from('\n' + logoCss + '\n')]));
 const APP = asset('app.js', fs.readFileSync('src/app.js'));
 const GO = asset('go.js', fs.readFileSync('src/go.js'));
@@ -263,7 +264,8 @@ function detail(v) {
     + `<span>${benText(b)}${b.conditions ? `<span class="small"> · ${esc(b.conditions)}</span>` : ''}</span></li>`).join('')}</ul>`
     : '<p class="eq">확인된 혜택 정보가 없어요.</p>';
   const stats = !r ? '<p class="eq">아직 순위가 계산되지 않았어요.</p>' : `<dl class="hstats">
-<div><dt>점수</dt><dd><b>${SHOWN[r.id]}</b><small>/10</small>${sd(r) ? ` <span class="c-${cls(sd(r))}">${signed(sd(r), 1)}</span>` : ''}</dd></div>
+<div><dt>점수</dt><dd><b>${SHOWN[r.id]}</b><small>/10</small>
+${sd(r) ? ` <span class="c-${cls(sd(r))}">${signed(sd(r), 1)}</span>` : ''}</dd></div>
 <div><dt>순위 변동</dt><dd>${move(r.move)}</dd></div>
 <div><dt>웹 순위</dt><dd>${webTxt(r)} ${webStep(r)}</dd></div></dl>`;
   const hero = `<section class="hero"><p class="crumb"><a href="../">순위</a> › ${esc(v.name)}</p>
@@ -274,7 +276,8 @@ ${r?.ad ? '<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의
 <div class="hben"><h2>가입 혜택·이벤트</h2>${benHtml}</div></section>`;
   const enough = r && r.history.length >= SCORE_MIN;
   const trend = `<div class="dgrid${enough ? '' : ' one'}"><section class="card"><h2>웹 순위 흐름 (최근 90일 실측)</h2>${webChart(v)}</section>`
-    + (enough ? `<section class="card"><h2>웹하드인덱스 순위 흐름 (최근 ${r.history.length}회)</h2>${rankChart(r.history)}${replayNote()}</section>` : '')
+    + (enough ? `<section class="card"><h2>웹하드인덱스 순위 흐름 (최근 ${r.history.length}회)</h2>`
+      + `${rankChart(r.history)}${replayNote()}</section>` : '')
     + '</div>';
   const others = (R?.rows || []).filter(x => x.id !== v.id).map(x => { const o = byId(x.id);
     const mark = hasLogo(o)
