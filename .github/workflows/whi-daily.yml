@@ -80,6 +80,7 @@ jobs:
   # 업로드 직후 목록 반영이 늦는 경우가 있어 작업을 나누고, 실패 시 30초 뒤 한 번 더 시도한다.
   deploy:
     needs: build
+    if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
