@@ -235,6 +235,8 @@ const webNote = '<p class="note">점수 기록이 1주일치 쌓이기 전까지
 const replayNote = () => (R?.replayedUntil
   ? `<p class="note">${+R.replayedUntil.slice(5, 7)}/${+R.replayedUntil.slice(8, 10)}까지의 흐름은 첫 집계 전이라 `
     + '과거 웹 순위와 현재 다운로드 구간으로 다시 계산한 값이에요.</p>' : '');
+const pendNote = p => `<p class="note">새로 추가된 ${p.map(id => esc(byId(id)?.name || id)).join(', ')}은(는) `
+  + '데이터가 모이면 순위에 들어가요.</p>';
 function home() {
   const month = ym(R ? kst(R.updatedAt) : todayKst());
   const rows = R?.rows || [];
@@ -267,7 +269,7 @@ function home() {
     itemListElement: rows.map(r => ({ '@type': 'ListItem', position: r.rank, name: byId(r.id).name, url: `v/${r.id}.html` })) };
   const body = `<div class="wrap">${statusLine()}<h1>${month} 웹하드 순위</h1>
 ${R ? board(rows) : ''}<p class="lede">웹하드 ${rows.length || V.length}곳을 공개 지표로 매일 비교해요.
-<a href="method.html">계산 기준 보기</a></p>${table}${useWeb() && R ? webNote : replayNote()}
+<a href="method.html">계산 기준 보기</a></p>${table}${useWeb() && R ? webNote : replayNote()}${R?.pending?.length ? pendNote(R.pending) : ''}
 ${rows.some(r => r.ad) ? adNote : ''}</div>`;
   write('index.html', page({ title: `${month} 웹하드 순위 · 추천 비교 | 웹하드인덱스`, ld, body,
     desc: `${month} 웹하드 순위를 웹 트래픽과 앱 다운로드 지표로 매일 비교해요. `

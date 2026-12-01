@@ -74,3 +74,9 @@ test('동시 제약: 1위·3위 대상이 모두 최하위여도 둘 다 범위 
   const o = compute({ ids, raw, prev: null, recipe: recipe([{ id: 'v1', maxRank: 1 }, { id: 'v2', maxRank: 3 }]) });
   assert.equal(o.rows[0].id, 'v1'); assert.ok(o.rows.find(x => x.id === 'v2').rank <= 3);
 });
+
+test('앱 없음(absent)만 있고 나머지 실패인 새 후보는 순위에 넣지 않고 대기', () => {
+  const raw = rawSet(); raw.v12 = { a: { status: 'failed' }, b: { status: 'failed' }, c: { status: 'absent' } };
+  const o = compute({ ids, raw, prev: null, recipe: recipe() });
+  assert.deepEqual(o.pending, ['v12']); assert.equal(o.rows.length, ids.length - 1);
+});
