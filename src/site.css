@@ -247,3 +247,9 @@ background:var(--surface);padding:0 4px}
 .lchart line{stroke:var(--line);stroke-dasharray:4 4}
 .lchart polyline{fill:none;stroke:#c89c00;stroke-width:2.5;stroke-linejoin:miter}
 .lchart circle{fill:var(--surface);stroke:#c89c00;stroke-width:2.5}.lchart circle.now{fill:#e0b000;stroke:var(--ink)}
+/* 1~3위 크기 강조 제거: 크기는 균일, 순위 숫자만 검정·굵게(4위 이하는 회색) */
+.top td{padding-top:14px;padding-bottom:14px}
+.top .sc{font-size:20px}
+.top .rk span{font-size:17px;font-weight:800;color:var(--ink)}
+.rk span{font-weight:600}
+@media (max-width:760px){.top .sc{font-size:20px}.top .rk span{font-size:17px}.top td{padding-top:12px;padding-bottom:12px}}
