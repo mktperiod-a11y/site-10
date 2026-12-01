@@ -41,6 +41,32 @@
     }
   }
 
+  // 다른 업체 보기: 넘칠 때만 좌우 버튼 표시
+  var row = document.querySelector('.orow'), nav = document.querySelector('.onav');
+  if (row && nav) {
+    var sync = function () { nav.hidden = row.scrollWidth <= row.clientWidth + 2; };
+    sync(); window.addEventListener('resize', sync);
+    nav.addEventListener('click', function (e) {
+      var bt = e.target.closest('button'); if (!bt) return;
+      row.scrollBy({ left: +bt.getAttribute('data-d') * row.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+
+  // 웹 순위 차트: 가리키거나 누른 지점의 날짜·순위 표시
+  var wc = document.querySelector('.wchart[data-pts]');
+  if (wc) {
+    var pts = wc.getAttribute('data-pts').split(','), tip = wc.parentNode.querySelector('.wtip');
+    var show = function (ev) {
+      var r = wc.getBoundingClientRect(), cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+      var i = Math.max(0, Math.min(pts.length - 1, Math.round(cx / r.width * (pts.length - 1))));
+      var p = pts[i].split(':');
+      tip.textContent = p[0] + ' · ' + Number(p[1]).toLocaleString() + '위';
+      tip.style.left = Math.min(r.width - 90, Math.max(0, cx - 45)) + 'px'; tip.hidden = false;
+    };
+    wc.addEventListener('mousemove', show); wc.addEventListener('touchstart', show, { passive: true });
+    wc.addEventListener('mouseleave', function () { tip.hidden = true; });
+  }
+
   var f = document.querySelector('.filters');
   if (f) {
     f.hidden = false;
