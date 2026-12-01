@@ -125,9 +125,9 @@ function page({ title, desc, body, pre = '', noindex = false, ld = null, script 
 <link rel="stylesheet" href="${pre}${CSS}">${script ? `<script defer src="${pre}${APP}"></script>` : ''}
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}</head>
 <body><a class="skip" href="#main">본문 바로가기</a>
-<header class="bar"><div class="wrap"><a class="brand" href="${pre}./"><span class="mark" aria-hidden="true"></span>웹하드인덱스</a>
-<nav class="nav" aria-label="주요 메뉴"><a href="${pre}./">순위</a><a href="${pre}benefits.html">혜택</a>
-<a href="${pre}method.html">계산 기준</a></nav></div></header>
+<header class="bar"><div class="wrap"><nav class="nav" aria-label="주요 메뉴"><a href="${pre}./">순위</a>
+<a href="${pre}benefits.html">혜택</a><a href="${pre}method.html">계산 기준</a></nav>
+<a class="brand" href="${pre}./"><span class="mark" aria-hidden="true"></span>웹하드인덱스</a></div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">점수는 공개 지표(웹 트래픽 순위·웹 순위 상승세·Google Play 다운로드 구간)를
 10점 만점으로 환산한 종합 점수이며 앱 평점이 아닙니다. 혜택은 업체 공식 화면에서 다시 확인해 주세요.</div></footer>
@@ -153,6 +153,10 @@ function board(rows) {
       + '<p class="first">첫 집계예요. 다음 갱신부터 전일 대비 등락을 보여 드려요.</p></div></section>';
   }
   const up = rows.filter(r => sd(r) > 0).length, dn = rows.filter(r => sd(r) < 0).length;
+  if (!up && !dn) {
+    return '<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>전일 대비 점수</h2>'
+      + '<p class="first">직전 갱신과 비교해 점수가 바뀐 업체가 없어요.</p></div></section>';
+  }
   const byW = rows.filter(r => webPct(r)).sort((a, b) => webPct(b) - webPct(a));
   const li = r => `<li><a href="v/${r.id}.html">${esc(byId(r.id).name)}</a><span class="${webPct(r) > 0 ? 'u' : 'd'}">`
     + `${webPct(r) > 0 ? '▲' : '▼'}${Math.abs(webPct(r)).toFixed(1)}% `

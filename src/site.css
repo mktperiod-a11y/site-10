@@ -123,3 +123,16 @@ padding:2px 5px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .chg{margin-top:3px}.wd{margin-top:3px}
 @media (max-width:760px){.grid td{padding:12px 6px}.top td{padding-top:14px;padding-bottom:14px}}
 @media (max-width:1100px){.c-sp{display:none}}@media (max-width:900px){.c-ben{display:none}}
+/* 머리글: 탭 왼쪽, 로고 오른쪽, 모든 폭에서 한 줄 */
+.bar .wrap{flex-wrap:nowrap;gap:8px}
+.nav{margin-left:0;display:flex;gap:2px;width:auto;border-top:0}
+.nav a{flex:none;padding:12px 10px;color:var(--ink);font-weight:600}
+.brand{margin-left:auto}
+@media (max-width:760px){.nav{display:flex;margin-left:0;width:auto;border-top:0}.nav a{flex:none;padding:12px 7px;font-size:14px}}
+@media (max-width:340px){.nav a{padding:12px 5px;font-size:13px}.brand{font-size:14px}}
+/* 노란 세로선·띠 제거, 로고 크기 통일 */
+.top td:first-child{box-shadow:none}
+.board{border-top:0}
+.grid thead th{border-bottom:1px solid var(--line)}
+.wl img,.top .wl img{width:120px;height:34px;max-width:none;object-fit:contain;box-sizing:border-box;padding:3px 6px}
+.vin{width:120px;min-height:34px}
