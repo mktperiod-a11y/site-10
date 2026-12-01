@@ -12,7 +12,7 @@
  {"id":"tple","name":"티플","domain":"tple.co.kr","url":"https://www.tple.co.kr/","play":"kr.co.tple.downapp","ios":null},
  {"id":"filemaru","name":"파일마루","domain":"filemaru.com","url":"https://www.filemaru.com/","play":"com.mideak.fmav7","ios":"1640598483"},
  {"id":"ssadafile","name":"싸다파일","domain":"ssadafile.com","url":"https://ssadafile.com/","play":"com.ssadafile.app.ssadafilev1","ios":null},
- {"id":"filecity","name":"파일시티","domain":"filecity.co.kr","url":"https://www.filecity.co.kr/","play":"kr.co.filecity.filecity_mobile_flutter_google2","ios":"6514282151"},
+ {"id":"filecity","name":"파일시티","domain":"filecity.co.kr","url":"https://www.filecity.co.kr/","play":null,"playNote":"listed id returns 404; homepage has no Play link","ios":"6514282151"},
  {"id":"todisk","name":"투디스크","domain":"todisk.com","url":"https://www.todisk.com/","play":"com.todisk.aosdown","ios":null},
  {"id":"filestar","name":"파일스타","domain":"filestar.co.kr","url":"https://filestar.co.kr/","play":"com.me.filestar2","ios":null},
  {"id":"geniefile","name":"지니파일","domain":"geniefile.com","url":"https://geniefile.com/","play":"com.geniefilev2","ios":null},
