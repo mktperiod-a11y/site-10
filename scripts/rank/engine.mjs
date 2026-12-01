@@ -65,4 +65,4 @@ export function compute({ ids, raw, prev, recipe }) {
     move: prevRank[id] == null ? 'new' : prevRank[id] - ranks[id], ad: adjusted.has(id) }));
   return { rows, pending, notes, state: { items, rawValues, ranks } };
 }
-export const formatScore = (s, scale) => scale === 10 ? (s / 10).toFixed(2) : scale === 1000 ? Math.round(s * 10).toString() : s.toFixed(1);
+export const formatScore = (s, scale) => scale === 10 ? (s / 10).toFixed(1) : scale === 1000 ? Math.round(s * 10).toString() : s.toFixed(1);
