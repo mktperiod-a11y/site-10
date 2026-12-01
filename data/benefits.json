@@ -1,16 +1,16 @@
 {
- "note": "input data as provided; not yet verified on official pages",
+ "note": "verified items checked on official pages; others still need checking",
  "importedAt": "2026-12-01",
  "items": {
   "ondisk": [
    {
     "kind": "join",
     "text": "가입 1,000B",
-    "status": "needs-check",
-    "verifiedAt": null,
+    "status": "verified",
+    "verifiedAt": "2026-12-01",
     "expiresAt": null,
     "conditions": null,
-    "sourceUrl": null
+    "sourceUrl": "https://new.ondisk.co.kr/event"
    },
    {
     "kind": "event",
@@ -126,11 +126,11 @@
    {
     "kind": "event",
     "text": "출석 50P",
-    "status": "needs-check",
-    "verifiedAt": null,
+    "status": "verified",
+    "verifiedAt": "2026-12-01",
     "expiresAt": null,
-    "conditions": null,
-    "sourceUrl": null
+    "conditions": "로그인 후 출석체크",
+    "sourceUrl": "https://www.filekuki.com/kuki/kukir_benefit.jsp"
    }
   ],
   "filesun": [
@@ -155,11 +155,11 @@
    {
     "kind": "event",
     "text": "친구 초대 1,000P",
-    "status": "needs-check",
-    "verifiedAt": null,
+    "status": "verified",
+    "verifiedAt": "2026-12-01",
     "expiresAt": null,
-    "conditions": null,
-    "sourceUrl": null
+    "conditions": "친구가 내 쿠폰을 등록할 때마다",
+    "sourceUrl": "https://www.filesun.com/event/8?proc=on"
    }
   ],
   "filejo": [
@@ -316,12 +316,12 @@
   "geniefile": [
    {
     "kind": "join",
-    "text": "가입 300P",
-    "status": "needs-check",
-    "verifiedAt": null,
+    "text": "가입 300BP",
+    "status": "verified",
+    "verifiedAt": "2026-12-01",
     "expiresAt": null,
     "conditions": null,
-    "sourceUrl": null
+    "sourceUrl": "https://geniefile.com/"
    },
    {
     "kind": "event",
@@ -355,20 +355,20 @@
    {
     "kind": "event",
     "text": "정기권 결제 쿠폰 3장",
-    "status": "needs-check",
-    "verifiedAt": null,
+    "status": "verified",
+    "verifiedAt": "2026-12-01",
     "expiresAt": null,
-    "conditions": null,
-    "sourceUrl": null
+    "conditions": "정기 이용권 결제 시 무제한 이용 쿠폰(30일)",
+    "sourceUrl": "https://www.bigfile.co.kr/bigmania/04_event/main.php"
    },
    {
     "kind": "event",
     "text": "빅파일mini 7일 무료",
-    "status": "needs-check",
-    "verifiedAt": null,
+    "status": "verified",
+    "verifiedAt": "2026-12-01",
     "expiresAt": null,
-    "conditions": null,
-    "sourceUrl": null
+    "conditions": "빅파일미니 첫 로그인 시",
+    "sourceUrl": "https://www.bigfile.co.kr/bigmania/04_event/main.php"
    }
   ]
  }
