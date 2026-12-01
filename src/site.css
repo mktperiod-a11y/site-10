@@ -217,3 +217,28 @@ border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 @media (max-width:760px){.hgo{width:100%;justify-content:center}.hstats{gap:16px}}
 .wchart{height:180px}
 .wx{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+/* 차트 카드 v3 (레퍼런스: 큰 숫자 + 변화 칩 + 강조된 마지막 값) */
+.ccard{border-radius:14px;padding:18px 20px}
+.chead{margin-bottom:12px}.clabel{margin:0;font-size:13px;color:var(--muted);font-weight:600}
+.cbig{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.cbig small{font-size:15px;font-weight:600;color:var(--muted);margin-left:3px}
+.chead .wchg{margin:4px 0 0;vertical-align:0}.wchg em{font-style:normal;font-weight:500;opacity:.8;margin-left:2px}
+.wchart{height:160px}
+.wchart .wg line{stroke:var(--line);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.wchart .warea{fill:var(--key);opacity:.16}
+.wchart polyline{stroke:#c89c00;stroke-width:2.5}
+.wchart .wnowl{stroke:#c89c00;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.wdot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--surface);border:3px solid #c89c00;
+box-shadow:0 0 0 6px rgba(245,196,0,.25);display:none}
+.wdot.on{display:block}
+.wtip{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.08);
+border-radius:999px;padding:4px 10px}
+.sbox{position:relative;height:150px}
+.sbars{list-style:none;margin:0;padding:0;display:flex;align-items:flex-end;gap:6px;height:100%}
+.sbars li{flex:1;height:100%;display:flex;align-items:flex-end}
+.sbars .bar{display:block;width:100%;background:#fbe9a8;border-radius:6px 6px 2px 2px}
+.sbars li.now .bar{background:#e0b000}
+.savg{position:absolute;left:0;right:0;border-top:1px solid var(--muted);opacity:.6;z-index:1}
+.savg em{position:absolute;left:0;top:-18px;font-style:normal;font-size:11px;font-weight:700;color:var(--muted);
+background:var(--surface);padding:0 4px}
+.wx .xnow{background:var(--ink);color:var(--surface);border-radius:999px;padding:1px 9px;font-weight:700}

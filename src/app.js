@@ -55,6 +55,9 @@
   // 웹 순위 차트: 가리키거나 누른 지점의 날짜·순위 표시
   var wc = document.querySelector('.wchart[data-pts]');
   if (wc) {
+    var dot = wc.parentNode.querySelector('.wdot');
+    if (dot) { dot.style.left = dot.getAttribute('data-x') + '%'; dot.style.top = dot.getAttribute('data-y') + '%';
+    dot.className += ' on'; }
     var pts = wc.getAttribute('data-pts').split(','), tip = wc.parentNode.querySelector('.wtip');
     var show = function (ev) {
       var r = wc.getBoundingClientRect(), cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
