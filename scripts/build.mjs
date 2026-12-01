@@ -163,13 +163,12 @@ const write = (f, html) => fs.writeFileSync(path.join(OUT, f), html);
 const adNote = '<p class="note"><span class="ad">광고·제휴</span> 표시 업체는 운영 기준을 일부 더한 참고 순위입니다.</p>';
 
 function statusLine() {
-  if (!R) return '<p class="status stale" role="status"><span><span class="dot"></span><b>갱신 준비 중</b> · 첫 순위 계산 전이에요</span></p>';
+  if (!R) return '<p class="status stale" role="status"><span><span class="dot"></span><b>갱신 준비 중</b></span></p>';
+  // 예정 시각을 3시간 넘기면 늦어진 사실만 짧게 알린다.
   const stale = Date.now() - new Date(R.nextAt) > 3 * 3600e3;
-  const checked = R.checkedAt !== R.updatedAt ? `<span>최근 확인 ${kst(R.checkedAt)} · 변동 없음</span>` : '';
-  const next = stale ? '<b>예정 갱신이 늦어지고 있어요</b>'
-    : `다음 예정 <time datetime="${R.nextAt}">${kst(R.nextAt)}</time>`;
   return `<p class="status${stale ? ' stale' : ''}"><span><span class="dot"></span>마지막 갱신 `
-    + `<b><time datetime="${R.updatedAt}" data-rel>${kst(R.updatedAt)}</time></b></span>${checked}<span>${next} · 매일 1회</span></p>`;
+    + `<b><time datetime="${R.updatedAt}" data-rel>${kst(R.updatedAt)}</time></b></span>`
+    + `${stale ? '<span><b>갱신이 늦어지고 있어요</b></span>' : ''}</p>`;
 }
 
 // ── 홈 ───────────────────────────────────────────────
