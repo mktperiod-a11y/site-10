@@ -192,7 +192,8 @@ function page({ title, desc, body, pre = '', noindex = false, ld = null, script 
 <meta name="referrer" content="strict-origin-when-cross-origin">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="icon" href="${pre}favicon.svg" type="image/svg+xml"><link rel="icon" href="${pre}favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="${pre}apple-touch-icon.png"><link rel="stylesheet" href="${pre}${CSS}">${script ? `<script defer src="${pre}${APP}"></script>` : ''}
+<link rel="apple-touch-icon" href="${pre}apple-touch-icon.png">
+<link rel="stylesheet" href="${pre}${CSS}">${script ? `<script defer src="${pre}${APP}"></script>` : ''}
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}</head>
 <body><a class="skip" href="#main">본문 바로가기</a>
 <header class="bar"><div class="wrap"><nav class="nav" aria-label="주요 메뉴"><a href="${pre}./">순위</a>
