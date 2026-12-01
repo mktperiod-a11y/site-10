@@ -58,4 +58,5 @@ grid-template-columns:auto 1fr 1fr;gap:10px 22px;align-items:start}
 .grid thead th{background:#1b2a35;color:#dbe5ec}
 @keyframes flash{from{background:var(--fl)}to{background:transparent}}
 .fl-up{--fl:rgba(192,38,45,.22)}.fl-dn{--fl:rgba(29,91,184,.22)}.flash .fl-up,.flash .fl-dn{animation:flash 1.6s ease-out 1}
-@media (max-width:760px){.board{grid-template-columns:1fr 1fr}.board .m0{grid-column:1/-1}}
+@media (max-width:760px){.board{grid-template-columns:1fr 1fr;gap:10px 14px}.board .m0{grid-column:1/-1}.mov small{display:none}
+.mov li{white-space:nowrap}.mov a{overflow:hidden;text-overflow:ellipsis}}
