@@ -118,13 +118,13 @@ function rankChart(h) {
 
 // 웹 순위 실측 흐름(Tranco, 최근 90일). 순위는 로그 척도, 위쪽이 상위.
 // 직선 꺾은선: 주별 점을 곧게 잇고 이번 주 점만 강조
-function lineSvg(ps, avg) {
+function lineSvg(ps, avg, what = '주간 평균 웹 순위', unit = '위') {
   const W = 600, H = 150, n = ps.length, x = i => 12 + i * (W - 24) / (n - 1), y = p => H - 6 - (H - 12) * p / 100;
   const pts = ps.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ');
   const dots = ps.map((p, i) => `<circle class="${i === n - 1 ? 'now' : ''}" cx="${x(i).toFixed(1)}" `
     + `cy="${y(p).toFixed(1)}" r="${i === n - 1 ? 6 : 4}"/>`).join('');
   return `<svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" `
-    + `aria-label="최근 ${n}주 주간 평균 웹 순위 ${avg.map(r => r.toLocaleString()).join(', ')}위">`
+    + `aria-label="최근 ${n}회 ${what} ${avg.map(r => r.toLocaleString()).join(', ')}${unit}">`
     + [0.25, 0.5, 0.75].map(t => `<line x1="0" x2="${W}" y1="${H * t}" y2="${H * t}"/>`).join('')
     + `<polyline points="${pts}"/>${dots}</svg>`;
 }
@@ -169,15 +169,12 @@ const METRIC_NOTE = '<p>웹 순위: Tranco 목록의 등록 도메인 순위로,
 // 최근 2주 점수 막대: 막대 높이는 5~10점 표시 척도 그대로(작은 차이를 늘리지 않음), 마지막 막대 강조
 function scoreBars(r) {
   const s = r.scores.slice(-14), n = s.length, now = s.at(-1), diff = +(now.toFixed(1) - s[0].toFixed(1)).toFixed(1);
-  const avg = s.reduce((a, b) => a + b, 0) / n, pct = v => Math.max(4, (v - 5) / 5 * 100);
-  const bars = s.map((v, i) => `<li class="${i === n - 1 ? 'now' : ''}" title="${v.toFixed(1)}점">`
-    + `<span class="bar bh${Math.round(pct(v))}"></span></li>`).join('');
+  const pct = v => Math.max(4, (v - 5) / 5 * 100);
   const chg = diff > 0 ? `<span class="wchg up">▲ ${diff.toFixed(1)}점 <em>2주 전보다</em></span>`
     : diff < 0 ? `<span class="wchg dn">▼ ${(-diff).toFixed(1)}점 <em>2주 전보다</em></span>` : '<span class="wchg eq">2주 전과 같아요</span>';
   return `<div class="chead"><p class="clabel">웹하드인덱스 점수 · 최근 ${n}회</p>`
     + `<div class="cbig">${now.toFixed(1)}<small>/10</small></div>${chg}</div>`
-    + `<div class="sbox"><span class="savg bh${Math.round(pct(avg))}"><em>평균 ${avg.toFixed(1)}</em></span>`
-    + `<ol class="sbars" aria-label="최근 ${n}회 점수 ${s.map(v => v.toFixed(1)).join(', ')}">${bars}</ol></div>`
+    + lineSvg(s.map(pct), s.map(v => v.toFixed(1)), '점수', '점')
     + `<div class="wx"><span>${n}회 전</span><span class="xnow">오늘</span></div>`;
 }
 
