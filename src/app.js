@@ -1,0 +1,53 @@
+// 표 정렬, 혜택 필터, 갱신 후 첫 방문 시 바뀐 칸 강조, 상대 시간. JS가 없어도 내용은 HTML에 있다.
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  var t = document.getElementById('rank');
+  if (t) {
+    var tb = t.tBodies[0];
+    var heads = t.querySelectorAll('th[data-sort]');
+    Array.prototype.forEach.call(heads, function (th) {
+      th.querySelector('button').addEventListener('click', function () {
+        var key = th.getAttribute('data-sort');
+        var asc = key === 'rank' ? th.getAttribute('aria-sort') !== 'ascending' : th.getAttribute('aria-sort') === 'descending';
+        Array.prototype.forEach.call(heads, function (h) { h.setAttribute('aria-sort', 'none'); });
+        th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+        var rows = Array.prototype.slice.call(tb.rows);
+        rows.sort(function (a, b) {
+          var x = parseFloat(a.dataset[key]), y = parseFloat(b.dataset[key]);
+          return (asc ? x - y : y - x) || a.dataset.rank - b.dataset.rank;
+        });
+        rows.forEach(function (r) { tb.appendChild(r); });
+      });
+    });
+    var time = document.querySelector('time[data-rel]');
+    if (time) {
+      var stamp = time.getAttribute('datetime');
+      var mins = Math.round((Date.now() - new Date(stamp)) / 60000);
+      if (mins >= 0) {
+        var rel = mins < 60 ? mins + '분 전' : mins < 1440 ? Math.floor(mins / 60) + '시간 전' : Math.floor(mins / 1440) + '일 전';
+        time.textContent = time.textContent + ' (' + rel + ')';
+      }
+      if (!reduce && store('whi-seen') !== stamp) document.body.classList.add('flash');
+      store('whi-seen', stamp);
+    }
+  }
+
+  var f = document.querySelector('.filters');
+  if (f) {
+    f.hidden = false;
+    var empty = document.querySelector('.empty');
+    f.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      Array.prototype.forEach.call(f.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b); });
+      var k = b.getAttribute('data-f'), n = 0;
+      Array.prototype.forEach.call(document.querySelectorAll('.btab tbody tr'), function (r) {
+        var show = !k || (' ' + r.dataset.k + ' ').indexOf(' ' + k + ' ') >= 0;
+        r.hidden = !show; if (show) n++;
+      });
+      empty.hidden = n > 0;
+    });
+  }
+})();

@@ -1,0 +1,64 @@
+// 배포 전 검사: 금지 문자열, 내부 링크, 6개 폭 렌더링(가로 스크롤·깨진 이미지·콘솔/CSP 오류·터치 영역), JS 끔.
+import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const ROOT = 'dist', fails = [];
+const files = (d = ROOT) => fs.readdirSync(d, { withFileTypes: true })
+  .flatMap(e => e.isDirectory() ? files(path.join(d, e.name)) : [path.join(d, e.name)]);
+const all = files(), html = all.filter(f => f.endsWith('.html'));
+// 1) 금지 문자열: 제외 업체·개인정보 패턴. 값은 출력하지 않고 위치·개수만.
+const banned = ['미투디스크', '파일캐스트', '파일이즈', '애플파일', '스마트파일', '피디팝', '꿀파일',
+  'me2disk', 'filecast', 'fileis', 'applefile', 'smartfile', 'pdpop', 'ggulfile'];
+const priv = [/[\w.+-]+@[\w-]+\.[\w.]+/, /github\.com\//i, /\/home\/|\/root\//, /\{\{|__BASE_URL__/];
+const scan = [...all.filter(f => /\.(html|js|css|txt|xml)$/.test(f) && !f.includes('/f/'))];
+for (const f of scan) {
+  const s = fs.readFileSync(f, 'utf8').toLowerCase();
+  const n = banned.filter(b => s.includes(b.toLowerCase())).length + priv.filter(re => re.test(s)).length;
+  if (n) fails.push(`금지 문자열 ${n}종: ${f}`);
+}
+for (const f of all.filter(f => f.endsWith('.html'))) {
+  const s = fs.readFileSync(f, 'utf8');
+  for (const m of s.matchAll(/(?:href|src)="([^"#]+)"/g)) {
+    const u = m[1]; if (/^https?:/.test(u)) { if (!f.includes('/go/')) fails.push(`외부 링크: ${f}`); continue; }
+    let t = path.join(path.dirname(f), u); if (u.endsWith('/') || u === './') t = path.join(t, 'index.html');
+    if (!fs.existsSync(t)) fails.push(`깨진 링크: ${f} → ${u}`);
+  }
+  if (!/<title>.{30,60}<\/title>/.test(s) && !f.endsWith('404.html') && !f.includes('/go/')) fails.push(`title 길이: ${f}`);
+  const d = s.match(/name="description" content="([^"]*)"/)?.[1] || '';
+  if ((d.length < 80 || d.length > 150) && !f.includes('/go/') && !f.endsWith('404.html')) fails.push(`description 길이 ${d.length}: ${f}`);
+}
+// 2) 렌더링
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, s) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  if (f.endsWith('/')) f += 'index.html';
+  fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': types[path.extname(f)] }); s.end(d); });
+}).listen(0);
+const port = srv.address().port;
+const { chromium } = require('playwright'); const b = await chromium.launch();
+const pages = ['index.html', 'v/ondisk.html', 'v/wedisk.html', 'benefits.html', 'method.html', '404.html'];
+for (const w of [360, 390, 768, 1024, 1440]) for (const pg of pages) {
+  const p = await b.newPage({ viewport: { width: w, height: 800 } }); const errs = [];
+  p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
+  await p.goto(`http://localhost:${port}/${pg}`, { waitUntil: 'networkidle' });
+  const r = await p.evaluate(() => {
+    document.querySelectorAll('img').forEach(i => i.loading = 'eager');
+    const small = [...document.querySelectorAll('a,button')].filter(e => { const b = e.getBoundingClientRect();
+      return b.width && getComputedStyle(e).display !== 'inline' && (b.height < 24 || b.width < 24); }).length;
+    return { hs: document.documentElement.scrollWidth > innerWidth, small };
+  });
+  await p.waitForTimeout(150);
+  const broken = await p.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).length);
+  if (r.hs) fails.push(`가로 스크롤 ${w}px ${pg}`); if (broken) fails.push(`깨진 이미지 ${broken} ${w}px ${pg}`);
+  if (r.small) fails.push(`작은 터치 대상 ${r.small} ${w}px ${pg}`);
+  if (errs.length) fails.push(`콘솔 오류 ${w}px ${pg}: ${errs[0].slice(0, 80)}`);
+  await p.close();
+}
+// 3) JS 끔: 순위·변동·갱신 시각이 HTML에 있음
+const ctx = await b.newContext({ javaScriptEnabled: false }); const p = await ctx.newPage();
+await p.goto(`http://localhost:${port}/index.html`);
+const nojs = await p.evaluate(() => ({ rows: document.querySelectorAll('#rank tbody tr').length,
+  time: !!document.querySelector('.status'), detail: document.querySelectorAll('a[href^="v/"]').length }));
+if (fs.existsSync('data/results/latest.json') || process.env.RESULTS) { if (!nojs.rows || !nojs.detail) fails.push('JS 끔: 순위표 없음'); }
+if (!nojs.time) fails.push('JS 끔: 상태 줄 없음');
+await b.close(); srv.close();
+console.log(fails.length ? `실패 ${fails.length}\n- ` + fails.join('\n- ') : `통과: html ${html.length}개, 렌더 ${pages.length * 5}회, JS 끔 순위 ${nojs.rows}줄`);
+process.exit(fails.length ? 1 : 0);
