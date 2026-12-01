@@ -153,7 +153,7 @@ function board(rows) {
     + `${webPct(r) > 0 ? '▲' : '▼'}${Math.abs(webPct(r)).toFixed(1)}% `
     + `<small>(${Math.abs(r.webPrev - r.web).toLocaleString()}계단)</small></span></li>`;
   return `<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>전일 대비 점수</h2><div class="mkt">
-<span class="u"><b>${up}</b>상승</span><span class="z"><b>${rows.length - up - dn}</b>그대로</span>
+<span class="u"><b>${up}</b>상승</span>
 <span class="d"><b>${dn}</b>하락</span></div></div>
 <div><h2>웹 순위 급등 (전일비)</h2><ol class="mov">${byW.filter(r => webPct(r) > 0).slice(0, 3).map(li).join('')}</ol></div>
 <div><h2>웹 순위 급락 (전일비)</h2><ol class="mov">${byW.filter(r => webPct(r) < 0).reverse().slice(0, 3).map(li).join('')}</ol></div>
@@ -285,16 +285,11 @@ function method() {
   const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => (
     { '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   const body = `<div class="wrap narrow"><h1>웹하드 순위 계산 기준</h1>
-<section class="card"><h2>쓰는 지표 (3개)</h2><table class="grid"><thead><tr><th scope="col">지표</th><th scope="col">출처</th>
-<th scope="col">의미</th></tr></thead><tbody>
-<tr><td>웹 순위</td><td>Tranco 목록</td><td>등록 도메인의 웹 트래픽 순위. 작을수록 방문이 많아요.</td></tr>
-<tr><td>웹 순위 상승세</td><td>Tranco 이력</td><td>3주 전 대비 웹 순위 변화율. 급변은 상한을 두어 한 지표가 독차지하지 않게 해요.</td></tr>
-<tr><td>Play 다운로드 구간</td><td>Google Play(한국)</td><td>다운로드 구간 하한값. 앱이 없으면 0으로 계산해요.</td></tr>
-</tbody></table><p class="small">앱 평점·평가 수, 혜택 크기는 점수에 넣지 않아요. 웹 순위 데이터: Tranco (tranco-list.eu).</p></section>
 <section class="card"><h2>계산 순서</h2><ol class="small"><li>지표마다 업체 간 비교가 가능한 값으로 바꿔요.</li>
 <li>지표별 비중을 곱해 더하고, 하루 사이 급격한 출렁임을 줄이도록 직전 점수와 섞어요.</li>
 <li>전체 업체를 다시 줄 세우고 직전 순위와 비교해 ▲▼·NEW를 표시해요.</li>
-<li>같은 입력이면 항상 같은 결과가 나와요. 무작위 값은 쓰지 않아요.</li></ol></section>
+<li>같은 입력이면 항상 같은 결과가 나와요. 무작위 값은 쓰지 않아요.</li></ol>
+<p class="small">웹 순위 데이터 출처: Tranco (tranco-list.eu)</p></section>
 <section class="card"><h2>갱신과 표시</h2><ul class="small"><li>매일 1회 수집·계산해요. 마지막 갱신은 데이터가 실제로 바뀐 시각이에요.</li>
 <li>점수는 10점 만점, 소수 첫째 자리까지 보여 줘요. 점수가 같게 보여도 순서는 내부 계산값과 미리 정해 둔 동점 규칙으로 정해요.</li>
 <li>등락 색은 오르면 빨강 ▲, 내리면 파랑 ▼이에요.</li></ul></section>
