@@ -175,18 +175,17 @@ function home() {
   rows.forEach((r, i) => { SHOWN[r.id] = shown[i]; });
   const trs = rows.map((r, i) => {
     const v = byId(r.id), ben = visible(r.id), b0 = ben.find(b => b.kind === 'join') || ben[0];
-    const dl = r.dl ?? '앱 없음';
     return `<tr class="${r.rank <= 3 ? 'top' : ''}" data-rank="${r.rank}" data-sd="${sd(r)}" `
       + `data-web="${webPct(r).toFixed(3)}" data-tr="${r.trendPct ?? -1e9}" data-dl="${r.dlMin ?? 0}">
 <td class="rk"><span>${r.rank}</span></td><td class="mv">${move(r.move)}</td>
 <td><div class="vend"><div>${brand(v, `v/${v.id}.html`)}`
       + `${r.ad ? ' <span class="ad">광고·제휴</span>' : ''}
-<div class="sub">웹 ${webTxt(r)} · 앱 ${esc(r.dl ?? '없음')}</div></div></div></td>
+<div class="sub">웹 ${webTxt(r)}</div></div></div></td>
 <td class="num sc fl-${cls(sd(r))}">${shown[i]}<small>/10</small><span class="chg c-${cls(sd(r))}">`
       + `${sd(r) ? signed(sd(r), 1) : '0.0'}</span></td>
 <td class="num c-web fl-${cls(webPct(r))}">${webTxt(r)}${webStep(r)}</td>
 <td class="num c-tr">${r.trendPct == null ? '–' : pct(r.trendPct)}</td>
-<td class="num c-dl">${esc(dl)}</td><td class="c-sp">${spark(r.scores)}</td>
+<td class="c-sp">${spark(r.scores)}</td>
 <td class="ben c-ben">${b0 ? benText(b0) : '<span class="eq">미확인</span>'}</td>
 <td class="c-go"><a class="go" href="v/${v.id}.html">상세<span class="sr"> ${esc(v.name)}</span></a></td></tr>`;
   }).join('\n');
@@ -195,7 +194,7 @@ function home() {
   const table = !R ? '' : `<table class="grid" id="rank"><caption class="sr">${month} 웹하드 순위표. 열 제목 버튼으로 정렬할 수 있어요.</caption>
 <thead><tr><th scope="col" data-sort="rank" aria-sort="ascending"><button type="button">순위</button></th><th scope="col">변동</th>
 <th scope="col">업체</th>${th('점수 · 전일비', 'sd')}${th('웹 순위', 'web', 'c-web')}${th('3주 상승세', 'tr', 'c-tr')}
-${th('Play 다운로드', 'dl', 'c-dl')}<th scope="col" class="c-sp">점수 추이(14회)</th><th scope="col" class="c-ben">가입 혜택</th>
+<th scope="col" class="c-sp">점수 추이(14회)</th><th scope="col" class="c-ben">가입 혜택</th>
 <th scope="col" class="c-go"><span class="sr">상세</span></th></tr></thead><tbody>${trs}</tbody></table>`;
   const ld = R && { '@context': 'https://schema.org', '@type': 'ItemList', name: `${month} 웹하드 순위`,
     itemListElement: rows.map(r => ({ '@type': 'ListItem', position: r.rank, name: byId(r.id).name, url: `v/${r.id}.html` })) };
