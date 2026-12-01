@@ -113,3 +113,13 @@ padding:2px 5px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .top .wl img{height:34px;max-width:150px}
 .dhead .dlogo{height:44px;width:auto;max-width:200px;background:#fff;padding:4px 8px;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
 .vin{display:inline-flex;align-items:center;gap:8px}
+/* 가독성: 행 간격 넓힘, 1~3위는 배경 대신 왼쪽 강조선 + 진한 배지 */
+.grid td{padding:14px 10px}
+.grid tbody tr+tr td{border-top:1px solid var(--line)}
+.grid tbody tr:hover td{background:var(--head)}
+.top td{background:var(--surface);padding-top:18px;padding-bottom:18px}
+.top td:first-child{box-shadow:inset 4px 0 0 var(--key)}
+.top .rk span{background:var(--ink);color:var(--key);font-size:15px;width:30px;height:30px}
+.chg{margin-top:3px}.wd{margin-top:3px}
+@media (max-width:760px){.grid td{padding:12px 6px}.top td{padding-top:14px;padding-bottom:14px}}
+@media (max-width:1100px){.c-sp{display:none}}@media (max-width:900px){.c-ben{display:none}}
