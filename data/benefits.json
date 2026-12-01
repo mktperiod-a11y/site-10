@@ -1,0 +1,375 @@
+{
+ "note": "input data as provided; not yet verified on official pages",
+ "importedAt": "2026-12-01",
+ "items": {
+  "ondisk": [
+   {
+    "kind": "join",
+    "text": "가입 1,000B",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "앱 설치 2,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "kdisk": [
+   {
+    "kind": "join",
+    "text": "가입 1,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "앱 설치 쿠폰 3장",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "filebogo": [
+   {
+    "kind": "join",
+    "text": "가입 1,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "yesfile": [
+   {
+    "kind": "join",
+    "text": "가입 1,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "wedisk": [
+   {
+    "kind": "join",
+    "text": "가입 2,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "포인트 3배 사은행사",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "filenori": [
+   {
+    "kind": "join",
+    "text": "가입 2,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "골라받기 3배 행사",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "filekuki": [
+   {
+    "kind": "join",
+    "text": "가입 1,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "첫 달 100원",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "출석 50P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "filesun": [
+   {
+    "kind": "join",
+    "text": "가입 300P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "콘텐츠 50% 할인",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "친구 초대 1,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "filejo": [
+   {
+    "kind": "join",
+    "text": "가입 500P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "방송 100원 이용",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "filemong": [
+   {
+    "kind": "join",
+    "text": "가입 1,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "출석 최대 3,300P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "리뷰 작성 2,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "tple": [
+   {
+    "kind": "join",
+    "text": "본인인증 1,000B",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "방송 100원 이용",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "filemaru": [
+   {
+    "kind": "event",
+    "text": "인스타 팔로우 이벤트",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "ssadafile": [
+   {
+    "kind": "join",
+    "text": "가입 300P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "페이백 이벤트",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "filecity": [
+   {
+    "kind": "join",
+    "text": "첫 달 자유이용권 100원",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "출근 시간 콘텐츠 무료",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "todisk": [
+   {
+    "kind": "event",
+    "text": "정액권 100% 페이백",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "선착순 이용권 100원",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "filestar": [
+   {
+    "kind": "join",
+    "text": "가입 5,000P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "geniefile": [
+   {
+    "kind": "join",
+    "text": "가입 300P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "첫 결제 100원",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "결제 10배 적립",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ],
+  "bigfile": [
+   {
+    "kind": "join",
+    "text": "가입 500P",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "정기권 결제 쿠폰 3장",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   },
+   {
+    "kind": "event",
+    "text": "빅파일mini 7일 무료",
+    "status": "needs-check",
+    "verifiedAt": null,
+    "expiresAt": null,
+    "conditions": null,
+    "sourceUrl": null
+   }
+  ]
+ }
+}
