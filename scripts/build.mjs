@@ -53,7 +53,7 @@ const brand = (v, href, pre = '') => hasLogo(v)
   : `<span class="vin">${icon(v, pre)}<a class="nm" href="${href}">${esc(v.name)}</a></span>`;
 const visible = id => (B[id] || [])
   .filter(b => b.status !== 'ended' && !(b.expiresAt && b.expiresAt < todayKst()));
-const benText = b => `${esc(b.text)}${b.status === 'verified' ? '' : ' <span class="chk">(확인 필요)</span>'}`;
+const benText = b => esc(b.text);
 const cls = x => (x > 0 ? 'up' : x < 0 ? 'dn' : 'eq');
 const signed = (x, d) => (x > 0 ? '▲' : x < 0 ? '▼' : '') + Math.abs(x).toFixed(d);
 const pct = x => {
@@ -270,7 +270,7 @@ function benefits() {
   }).join('\n');
   const body = `<div class="wrap"><h1>웹하드 가입 혜택·이벤트 모음</h1>
 <p class="lede">업체가 공개한 가입 혜택과 이벤트예요. 단위(P·B 등)가 달라 금액으로 비교하지 않아요.
-"확인 필요"는 아직 공식 화면에서 다시 확인하지 못한 항목이에요.</p>
+혜택은 바뀔 수 있으니 이용 전에 업체 공식 화면에서 확인해 주세요.</p>
 <div class="filters" role="group" aria-label="혜택 종류" hidden><button type="button" aria-pressed="true" data-f="">전체</button>
 <button type="button" aria-pressed="false" data-f="join">가입 혜택 있음</button>
 <button type="button" aria-pressed="false" data-f="event">이벤트 있음</button></div>
