@@ -117,17 +117,18 @@ function rankChart(h) {
 }
 
 // 웹 순위 실측 흐름(Tranco, 최근 90일). 순위는 로그 척도, 위쪽이 상위.
-// 직선 꺾은선(비교용): 점과 점을 곧게 잇고 마지막 점만 강조
+// 직선 꺾은선: 주별 점을 곧게 잇고 이번 주 점만 강조
 function lineSvg(ps, avg) {
   const W = 600, H = 150, n = ps.length, x = i => 12 + i * (W - 24) / (n - 1), y = p => H - 6 - (H - 12) * p / 100;
   const pts = ps.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ');
   const dots = ps.map((p, i) => `<circle class="${i === n - 1 ? 'now' : ''}" cx="${x(i).toFixed(1)}" `
     + `cy="${y(p).toFixed(1)}" r="${i === n - 1 ? 6 : 4}"/>`).join('');
-  return `<svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 ${n}주 주간 평균 웹 순위">`
+
+    + eturn `<svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 ${n}주 주간 평균 웹 순위 ${avg.map(r => r.toLocaleString()).join(', ')}위">`
     + [0.25, 0.5, 0.75].map(t => `<line x1="0" x2="${W}" y1="${H * t}" y2="${H * t}"/>`).join('')
     + `<polyline points="${pts}"/>${dots}</svg>`;
 }
-// 주간 평균 웹 순위 막대(최근 8주). 순위는 로그 척도, 세로 폭 최소 범위로 작은 변화가 과장되지 않게 한다.
+// 주간 평균 웹 순위(최근 8주). 순위는 로그 척도, 세로 폭 최소 범위로 작은 변화가 과장되지 않게 한다.
 function webChart(v) {
   const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-56);
   if (ds.length < 14) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
@@ -138,18 +139,15 @@ function webChart(v) {
   const mid = (mx + mn) / 2, half = Math.max((mx - mn) / 2, 0.15);
   const pct = l => Math.round(20 + 75 * (l - (mid - half)) / (2 * half));
   const n = avg.length, now = avg.at(-1), diff = avg[0] - now;
-  const bars = avg.map((r, i) => `<li class="${i === n - 1 ? 'now' : ''}" title="${r.toLocaleString()}위">`
-    + `<span class="bar bh${pct(-Math.log10(r))}"></span></li>`).join('');
   const chg = diff > 0 ? `<span class="wchg up">▲ ${diff.toLocaleString()}계단 <em>${n}주 전보다</em></span>`
     : diff < 0 ? `<span class="wchg dn">▼ ${(-diff).toLocaleString()}계단 <em>${n}주 전보다</em></span>`
       : `<span class="wchg eq">${n}주 전과 같아요</span>`;
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   return `<div class="chead"><p class="clabel">웹 방문 순위 · 이번 주 평균 (최근 ${n}주)</p>`
     + `<div class="cbig">${now.toLocaleString()}<small>위</small></div>${chg}</div>`
-    + (process.env.WEB_STYLE === 'line' ? lineSvg(avg.map(r => pct(-Math.log10(r))), avg) : `<div class="sbox"><ol class="sbars" `
-      + `aria-label="최근 ${n}주 주간 평균 웹 순위 ${avg.map(r => r.toLocaleString()).join(', ')}위">${bars}</ol></div>`)
+    + lineSvg(avg.map(r => pct(-Math.log10(r))), avg)
     + `<div class="wx"><span>${md(weeks[0][0])}</span><span class="xnow">이번 주</span></div>`
-    + '<p class="small">막대가 높을수록 방문이 많아요 · 출처 Tranco 공개 목록</p>';
+    + '<p class="small">위로 갈수록 방문이 많아요 · 출처 Tranco 공개 목록</p>';
 }
 
 // 점수 기록이 7회 미만이면 최근 14일 웹 순위 실측(Tranco)으로 흐름을 보여 준다. 위로 갈수록 상위.
