@@ -243,3 +243,7 @@ border-radius:999px;padding:4px 10px}
 background:var(--surface);padding:0 4px}
 .wx .xnow{background:var(--ink);color:var(--surface);border-radius:999px;padding:1px 9px;font-weight:700}
 .sbars li.now .bar{background:#e0b000}.ccard .sbars .bar{min-height:4px}
+.lchart{width:100%;height:auto;display:block}
+.lchart line{stroke:var(--line);stroke-dasharray:4 4}
+.lchart polyline{fill:none;stroke:#c89c00;stroke-width:2.5;stroke-linejoin:miter}
+.lchart circle{fill:var(--surface);stroke:#c89c00;stroke-width:2.5}.lchart circle.now{fill:#e0b000;stroke:var(--ink)}
