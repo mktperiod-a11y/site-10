@@ -19,6 +19,11 @@ fs.mkdirSync(`${OUT}/v`, { recursive: true });
 fs.mkdirSync(`${OUT}/go`, { recursive: true });
 fs.mkdirSync(`${OUT}/i`, { recursive: true });
 fs.cpSync('assets/fonts', `${OUT}/f`, { recursive: true });
+// 파비콘·앱 아이콘(사이트 심벌과 같은 그림)
+fs.copyFileSync('assets/brand/mark.svg', `${OUT}/favicon.svg`);
+for (const f of ['favicon-16.png', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) {
+  fs.copyFileSync(`assets/brand/${f}`, `${OUT}/${f}`);
+}
 
 // ── 공통 도구 ───────────────────────────────────────────
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -186,12 +191,13 @@ function page({ title, desc, body, pre = '', noindex = false, ld = null, script 
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="referrer" content="strict-origin-when-cross-origin">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-<link rel="stylesheet" href="${pre}${CSS}">${script ? `<script defer src="${pre}${APP}"></script>` : ''}
+<link rel="icon" href="${pre}favicon.svg" type="image/svg+xml"><link rel="icon" href="${pre}favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="${pre}apple-touch-icon.png"><link rel="stylesheet" href="${pre}${CSS}">${script ? `<script defer src="${pre}${APP}"></script>` : ''}
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}</head>
 <body><a class="skip" href="#main">본문 바로가기</a>
 <header class="bar"><div class="wrap"><nav class="nav" aria-label="주요 메뉴"><a href="${pre}./">순위</a>
 <a href="${pre}benefits.html">혜택</a><a href="${pre}method.html">계산 기준</a></nav>
-<a class="brand" href="${pre}./"><span class="mark" aria-hidden="true"></span>웹하드인덱스</a></div></header>
+<a class="brand" href="${pre}./"><img class="mark" src="${pre}favicon.svg" alt="" width="18" height="18">웹하드인덱스</a></div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">점수는 공개 지표(웹 트래픽 순위·Google Play 다운로드 구간 등)를
 10점 만점으로 환산한 종합 점수이며 앱 평점이 아닙니다. 혜택은 업체 공식 화면에서 다시 확인해 주세요.${foot}</div></footer>
