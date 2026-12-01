@@ -47,7 +47,7 @@ for (const v of V) {
   if (w > 128) { w = 128; h = w / a; }
   LOGO[v.id] = { w: Math.round(w), h: Math.round(h) };
 }
-const logoCss = Object.entries(LOGO).map(([id, s]) => `.vend .lg-${id},.orow .lg-${id}{width:${s.w}px;height:${s.h}px}`).join('\n');
+const logoCss = Object.entries(LOGO).map(([id, s]) => `.vend .lg-${id},.orow .lg-${id},.hid .lg-${id}{width:${s.w}px;height:${s.h}px}`).join('\n');
 const CSS = asset('site.css', Buffer.concat([fs.readFileSync('src/site.css'), Buffer.from('\n' + logoCss + '\n')]));
 const APP = asset('app.js', fs.readFileSync('src/app.js'));
 const GO = asset('go.js', fs.readFileSync('src/go.js'));
@@ -118,7 +118,7 @@ function rankChart(h) {
 function webChart(v) {
   const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-90);
   if (ds.length < 2) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
-  const W = 600, H = 170, P = 6, B = 22;
+  const W = 600, H = 150, P = 4, B = 4;
   const ranks = ds.map(d => h[d]), best = Math.min(...ranks), worst = Math.max(...ranks);
   // 세로 폭 최소 범위(로그 0.3 ≈ 2배): 작은 변동이 크게 과장되지 않게 가운데에 둔다.
   const mid0 = (Math.log10(best) + Math.log10(worst)) / 2, half = Math.max((Math.log10(worst) - Math.log10(best)) / 2, 0.15);
@@ -127,19 +127,17 @@ function webChart(v) {
   const line = ranks.map((r, i) => `${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(' ');
   const area = `${x(0).toFixed(1)},${H - B} ${line} ${x(ds.length - 1).toFixed(1)},${H - B}`;
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
-  const xl = [0, Math.floor((ds.length - 1) / 2), ds.length - 1].map((i, k) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" `
-    + `text-anchor="${['start', 'middle', 'end'][k]}">${md(ds[i])}</text>`).join('');
+  const xh = [0, Math.floor((ds.length - 1) / 2), ds.length - 1].map(i => `<span>${md(ds[i])}</span>`).join('');
   const first = ranks[0], last = ranks.at(-1), diff = first - last;
   const chg = diff > 0 ? `<span class="wchg up">▲ ${diff.toLocaleString()}계단</span>`
     : diff < 0 ? `<span class="wchg dn">▼ ${(-diff).toLocaleString()}계단</span>` : '<span class="wchg eq">변동 없음</span>';
   const data = ds.map((d, i) => `${md(d)}:${ranks[i]}`).join(',');
   return `<div class="whead"><div><span class="wnow">${last.toLocaleString()}<small>위</small></span> ${chg}</div>`
     + `<span class="small">90일 전 ${first.toLocaleString()}위 · 최고 ${best.toLocaleString()}위</span></div>`
-    + `<div class="wbox"><svg class="wchart" viewBox="0 0 ${W} ${H}" data-pts="${data}" `
+    + `<div class="wbox"><svg class="wchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" data-pts="${data}" `
     + `data-w="${W}" data-p="${P}" role="img" aria-label="최근 ${ds.length}일 웹 순위 ${first.toLocaleString()}위에서 `
     + `${last.toLocaleString()}위, 최고 ${best.toLocaleString()}위"><polygon class="warea" points="${area}"/>`
-    + `<polyline points="${line}"/><circle cx="${x(ds.length - 1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4.5"/>`
-    + `<g class="wx">${xl}</g></svg><div class="wtip" hidden></div></div>`
+    + `<polyline points="${line}"/></svg><div class="wx">${xh}</div><div class="wtip" hidden></div></div>`
     + '<p class="small">위로 갈수록 방문이 많아요 · 출처 Tranco 공개 목록</p>';
 }
 
@@ -157,7 +155,9 @@ function webSpark(v, W = 72, H = 22) {
 }
 const useWeb = () => (R?.rows || []).some(r => (r.scores?.length || 0) < SCORE_MIN);
 
-function page({ title, desc, body, pre = '', noindex = false, ld = null, script = true }) {
+const METRIC_NOTE = '<p>웹 순위: Tranco 목록의 등록 도메인 순위로, 숫자가 작을수록 방문이 많아요. '
+  + 'Play 다운로드: Google Play 한국 기준 다운로드 구간의 하한값이에요. <a href="../method.html">계산 기준</a></p>';
+function page({ title, desc, body, pre = '', noindex = false, ld = null, script = true, foot = '' }) {
   const csp = "default-src 'self'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; "
     + "object-src 'none'; form-action 'none'; base-uri 'self'";
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8">
@@ -173,7 +173,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 <a class="brand" href="${pre}./"><span class="mark" aria-hidden="true"></span>웹하드인덱스</a></div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">점수는 공개 지표(웹 트래픽 순위·Google Play 다운로드 구간 등)를
-10점 만점으로 환산한 종합 점수이며 앱 평점이 아닙니다. 혜택은 업체 공식 화면에서 다시 확인해 주세요.</div></footer>
+10점 만점으로 환산한 종합 점수이며 앱 평점이 아닙니다. 혜택은 업체 공식 화면에서 다시 확인해 주세요.${foot}</div></footer>
 </body></html>`;
 }
 const write = (f, html) => fs.writeFileSync(path.join(OUT, f), html);
@@ -254,42 +254,40 @@ ${rows.some(r => r.ad) ? adNote : ''}</div>`;
 function detail(v) {
   const r = R?.rows.find(x => x.id === v.id);
   const ben = visible(v.id);
-  const mark = hasLogo(v) ? `<img class="dlogo" src="../i/l-${v.id}.webp" alt="" height="44">` : icon(v, '../', 56);
-  const head = `<div class="dhead">${mark}<div><p class="crumb"><a href="../">순위</a> › ${esc(v.name)}</p>
-<h1>${esc(v.name)} ${r ? `<span class="drk">${r.rank}위</span>` : ''}</h1></div></div>`;
-  const kpi = !r ? '<p class="eq">아직 순위가 계산되지 않았어요.</p>' : `<dl class="kpis">
-<div><dt>종합 점수</dt><dd><b>${SHOWN[r.id]}</b>/10 <span class="c-${cls(sd(r))}">${signed(sd(r), 1) || '0.0'}</span></dd></div>
-<div><dt>순위 변동</dt><dd>${move(r.move)}</dd></div>
-<div><dt>웹 순위 (Tranco)</dt><dd>${webTxt(r)} ${webStep(r)}</dd></div>
-<div><dt>Play 다운로드</dt><dd>${esc(r.dl ?? '앱 없음')}</dd></div></dl>
-${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 오늘 순위에는 운영 기준이 일부 더해졌어요. 참고 순위로 봐 주세요.</p>` : ''}`;
-  const trend = `<section class="card"><h2>웹 순위 흐름 (최근 90일 실측)</h2>${webChart(v)}</section>`
-    + (!r ? '' : `<section class="card"><h2>웹하드인덱스 순위 흐름 (최근 ${r.history.length}회)</h2>${rankChart(r.history)}
-<p class="small">점수: ${r.scores.map(s => s.toFixed(1)).join(' → ')}</p></section>`);
+  const mark = hasLogo(v) ? `<img class="dlogo lg-${v.id}" src="../i/l-${v.id}.webp" alt="" `
+    + `width="${LOGO[v.id].w}" height="${LOGO[v.id].h}">` : icon(v, '../', 56);
   const benHtml = ben.length ? `<ul class="blist">${ben.map(b => `<li><span class="kind">${b.kind === 'join' ? '가입' : '이벤트'}</span>`
-    + `${benText(b)}${b.conditions ? `<span class="small"> · ${esc(b.conditions)}</span>` : ''}</li>`).join('')}</ul>`
-    : '<p class="eq">확인된 혜택 정보가 없어요. 혜택이 없다는 뜻은 아니에요.</p>';
+    + `<span>${benText(b)}${b.conditions ? `<span class="small"> · ${esc(b.conditions)}</span>` : ''}</span></li>`).join('')}</ul>`
+    : '<p class="eq">확인된 혜택 정보가 없어요.</p>';
+  const stats = !r ? '<p class="eq">아직 순위가 계산되지 않았어요.</p>' : `<dl class="hstats">
+<div><dt>점수</dt><dd><b>${SHOWN[r.id]}</b><small>/10</small>${sd(r) ? ` <span class="c-${cls(sd(r))}">${signed(sd(r), 1)}</span>` : ''}</dd></div>
+<div><dt>순위 변동</dt><dd>${move(r.move)}</dd></div>
+<div><dt>웹 순위</dt><dd>${webTxt(r)} ${webStep(r)}</dd></div></dl>`;
+  const hero = `<section class="hero"><p class="crumb"><a href="../">순위</a> › ${esc(v.name)}</p>
+<div class="htop"><div class="hid">${mark}<h1>${esc(v.name)}</h1>${r ? `<span class="drk">${r.rank}위</span>` : ''}</div>
+<a class="btn hgo" href="../go/${v.id}.html" rel="nofollow">공식 사이트로 가기</a></div>
+${stats}
+${r?.ad ? '<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 오늘 순위에는 운영 기준이 일부 더해졌어요. 참고 순위로 봐 주세요.</p>' : ''}
+<div class="hben"><h2>가입 혜택·이벤트</h2>${benHtml}</div></section>`;
+  const enough = r && r.history.length >= SCORE_MIN;
+  const trend = `<div class="dgrid${enough ? '' : ' one'}"><section class="card"><h2>웹 순위 흐름 (최근 90일 실측)</h2>${webChart(v)}</section>`
+    + (enough ? `<section class="card"><h2>웹하드인덱스 순위 흐름 (최근 ${r.history.length}회)</h2>${rankChart(r.history)}</section>` : '')
+    + '</div>';
   const others = (R?.rows || []).filter(x => x.id !== v.id).map(x => { const o = byId(x.id);
     const mark = hasLogo(o)
       ? `<img class="lg-${o.id}" src="../i/l-${o.id}.webp" alt="" width="${LOGO[o.id].w}" height="${LOGO[o.id].h}" loading="lazy">`
       : icon(o, '../', 32);
     return `<li><a href="${o.id}.html"><span class="ologo">${mark}</span>`
       + `<span class="oname"><span class="orank">${x.rank}위</span> ${esc(o.name)}</span></a></li>`; }).join('');
-  const body = `<div class="wrap">${head}${kpi}<div class="dgrid">${trend}
-<section class="card"><h2>가입 혜택·이벤트</h2>${benHtml}
-<p><a class="btn" href="../go/${v.id}.html" rel="nofollow">공식 사이트로 이동</a></p></section>
-<section class="card"><h2>지표 설명</h2><ul class="small">
-<li><b>웹 순위</b>: Tranco 목록의 등록 도메인 순위예요. 숫자가 작을수록 방문이 많아요.</li>
-<li><b>Play 다운로드</b>: Google Play 한국 기준 다운로드 구간의 하한값이에요.</li></ul>
-<p class="small"><a href="../method.html">계산 기준 자세히 보기</a></p></section>
-</div><section class="card others"><div class="ohead"><h2>다른 업체 보기</h2><div class="onav" hidden>
+  const body = `<div class="wrap">${hero}${trend}
+<section class="card others"><div class="ohead"><h2>다른 업체 보기</h2><div class="onav" hidden>
 <button type="button" data-d="-1" aria-label="이전 업체">‹</button>
 <button type="button" data-d="1" aria-label="다음 업체">›</button></div></div>
 <ul class="orow">${others}</ul></section></div>`;
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '웹하드 순위', item: '../' },
     { '@type': 'ListItem', position: 2, name: v.name }] };
-  write(`v/${v.id}.html`, page({ pre: '../', ld, body,
+  write(`v/${v.id}.html`, page({ pre: '../', ld, body, foot: METRIC_NOTE,
     title: `${v.name} 웹하드 순위·종합 점수와 가입 혜택 이벤트 | 웹하드인덱스`,
     desc: `${v.name}의 오늘 웹하드 순위와 10점 만점 종합 점수와 어제와 비교한 변화, 최근 순위 흐름, `
       + '웹 트래픽·앱 다운로드 지표와 가입 혜택·이벤트를 한곳에서 확인하세요.' }));

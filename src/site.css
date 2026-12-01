@@ -198,3 +198,22 @@ padding:14px;border:1px solid var(--line);border-radius:8px;text-decoration:none
 .wchart .wx text{font-size:12px;fill:var(--muted)}
 .wtip{position:absolute;top:0;padding:4px 8px;border-radius:6px;background:var(--ink);color:var(--surface);font-size:12px;
 font-weight:600;white-space:nowrap;pointer-events:none}
+/* 상세 상단 카드 */
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:16px 0 12px}
+.hero .crumb{margin:0 0 10px}
+.htop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hid{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.hid h1{margin:0;font-size:22px}
+.hid .dlogo{background:none;box-shadow:none;padding:0;max-width:none}
+.drk{background:var(--ink);color:var(--key);font-size:15px;padding:4px 10px;border-radius:6px;vertical-align:0}
+.hgo{min-height:48px;padding:0 22px;font-size:15px}
+.hstats{display:flex;gap:28px;flex-wrap:wrap;margin:16px 0 0;padding:14px 0;
+border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hstats div{min-width:90px}.hstats dt{font-size:12px;color:var(--muted)}.hstats dd{margin:2px 0 0;font-size:16px}
+.hstats b{font-size:28px}.hstats small{color:var(--muted)}.hstats .wd{display:inline}
+.hben{margin-top:14px}.hben h2{font-size:15px;margin:0 0 6px}
+.hben .blist{margin:0}.hben .blist li{display:flex;gap:8px;align-items:baseline;border-bottom:0;padding:5px 0}
+.dgrid.one{grid-template-columns:1fr}
+.foot p{margin:8px 0 0}.foot a{color:var(--link)}
+@media (max-width:760px){.hgo{width:100%;justify-content:center}.hstats{gap:16px}}
+.wchart{height:180px}
+.wx{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
