@@ -118,25 +118,26 @@ function rankChart(h) {
 function webChart(v) {
   const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-90);
   if (ds.length < 2) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
-  const W = 600, H = 190, L = 70, Rm = 16, T = 16, B = 30;
+  const W = 600, H = 170, P = 6, B = 22;
   const ranks = ds.map(d => h[d]), best = Math.min(...ranks), worst = Math.max(...ranks);
   const lo = Math.log10(best), hi = Math.max(Math.log10(worst), lo + 0.02);
-  const x = i => L + i * (W - L - Rm) / (ds.length - 1), y = r => T + (Math.log10(r) - lo) * (H - T - B) / (hi - lo);
-  const pts = ranks.map((r, i) => `${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(' ');
-  const mid = Math.round(10 ** ((lo + hi) / 2));
-  const grid = [best, mid, worst].map(r => `<line x1="${L}" x2="${W - Rm}" y1="${y(r).toFixed(1)}" y2="${y(r).toFixed(1)}"/>`
-    + `<text class="yl" x="${L - 8}" y="${(y(r) + 4).toFixed(1)}" text-anchor="end">${r.toLocaleString()}위</text>`).join('');
-  const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
-  const xl = [0, Math.floor((ds.length - 1) / 2), ds.length - 1].map((i, k) => `<text class="xl" x="${x(i).toFixed(1)}" y="${H - 8}" `
+  const x = i => P + i * (W - 2 * P) / (ds.length - 1), y = r => 12 + (Math.log10(r) - lo) * (H - B - 24) / (hi - lo);
+  const line = ranks.map((r, i) => `${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(' ');
+  const area = `${x(0).toFixed(1)},${H - B} ${line} ${x(ds.length - 1).toFixed(1)},${H - B}`;
+  const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  const xl = [0, Math.floor((ds.length - 1) / 2), ds.length - 1].map((i, k) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" `
     + `text-anchor="${['start', 'middle', 'end'][k]}">${md(ds[i])}</text>`).join('');
-  const last = ranks.at(-1), first = ranks[0], up = last < first;
-  return `<svg class="wchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${md(ds[0])}부터 ${md(ds.at(-1))}까지 웹 순위 `
-    + `${first.toLocaleString()}위에서 ${last.toLocaleString()}위, 최고 ${best.toLocaleString()}위">`
-    + `<g class="grid">${grid}</g>${xl}<polyline points="${pts}"/>`
-    + `<circle cx="${x(ds.length - 1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4"/></svg>`
-    + `<p class="wsum">90일 전 ${first.toLocaleString()}위 → 지금 <b>${last.toLocaleString()}위</b> `
-    + `<span class="c-${up ? 'up' : last > first ? 'dn' : 'eq'}">${up ? '▲' : last > first ? '▼' : ''}`
-    + `${first === last ? '변동 없음' : Math.abs(first - last).toLocaleString() + '계단'}</span></p>`
+  const first = ranks[0], last = ranks.at(-1), diff = first - last;
+  const chg = diff > 0 ? `<span class="wchg up">▲ ${diff.toLocaleString()}계단</span>`
+    : diff < 0 ? `<span class="wchg dn">▼ ${(-diff).toLocaleString()}계단</span>` : '<span class="wchg eq">변동 없음</span>';
+  const data = ds.map((d, i) => `${md(d)}:${ranks[i]}`).join(',');
+  return `<div class="whead"><div><span class="wnow">${last.toLocaleString()}<small>위</small></span> ${chg}</div>`
+    + `<span class="small">90일 전 ${first.toLocaleString()}위 · 최고 ${best.toLocaleString()}위</span></div>`
+    + `<div class="wbox"><svg class="wchart" viewBox="0 0 ${W} ${H}" data-pts="${data}" `
+    + `data-w="${W}" data-p="${P}" role="img" aria-label="최근 ${ds.length}일 웹 순위 ${first.toLocaleString()}위에서 `
+    + `${last.toLocaleString()}위, 최고 ${best.toLocaleString()}위"><polygon class="warea" points="${area}"/>`
+    + `<polyline points="${line}"/><circle cx="${x(ds.length - 1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4.5"/>`
+    + `<g class="wx">${xl}</g></svg><div class="wtip" hidden></div></div>`
     + '<p class="small">위로 갈수록 방문이 많아요 · 출처 Tranco 공개 목록</p>';
 }
 

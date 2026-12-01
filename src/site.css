@@ -184,3 +184,17 @@ padding:14px;border:1px solid var(--line);border-radius:8px;text-decoration:none
 .wchart polyline{stroke:var(--ink);stroke-width:2;fill:none}
 .wchart circle{fill:var(--key);stroke:var(--ink);stroke-width:1.5}
 .wsum{margin:8px 0 2px;font-size:14px}.wsum b{font-size:16px}
+/* 웹 순위 차트 v2 */
+.whead{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.wnow{font-size:30px;font-weight:800;letter-spacing:-.02em}.wnow small{font-size:15px;font-weight:600;margin-left:2px}
+.wchg{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:999px;font-size:13px;font-weight:700;vertical-align:6px}
+.wchg.up{background:#fdecec;color:var(--up)}.wchg.dn{background:#e9f0fb;color:var(--down)}
+.wchg.eq{background:var(--head);color:var(--muted)}
+.wbox{position:relative}
+.wchart{width:100%;height:auto;display:block}
+.wchart polyline{stroke:var(--ink);stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+.wchart .warea{fill:var(--key);opacity:.18}
+.wchart circle{fill:var(--key);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.wchart .wx text{font-size:12px;fill:var(--muted)}
+.wtip{position:absolute;top:0;padding:4px 8px;border-radius:6px;background:var(--ink);color:var(--surface);font-size:12px;
+font-weight:600;white-space:nowrap;pointer-events:none}
