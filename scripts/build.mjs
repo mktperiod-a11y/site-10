@@ -123,8 +123,8 @@ function lineSvg(ps, avg) {
   const pts = ps.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ');
   const dots = ps.map((p, i) => `<circle class="${i === n - 1 ? 'now' : ''}" cx="${x(i).toFixed(1)}" `
     + `cy="${y(p).toFixed(1)}" r="${i === n - 1 ? 6 : 4}"/>`).join('');
-
-    + eturn `<svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 ${n}주 주간 평균 웹 순위 ${avg.map(r => r.toLocaleString()).join(', ')}위">`
+  return `<svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" `
+    + `aria-label="최근 ${n}주 주간 평균 웹 순위 ${avg.map(r => r.toLocaleString()).join(', ')}위">`
     + [0.25, 0.5, 0.75].map(t => `<line x1="0" x2="${W}" y1="${H * t}" y2="${H * t}"/>`).join('')
     + `<polyline points="${pts}"/>${dots}</svg>`;
 }
