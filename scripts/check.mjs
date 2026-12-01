@@ -27,7 +27,8 @@ for (const f of all.filter(f => f.endsWith('.html'))) {
   if ((d.length < 80 || d.length > 150) && !f.includes('/go/') && !f.endsWith('404.html')) fails.push(`description 길이 ${d.length}: ${f}`);
 }
 // 2) 렌더링
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2',
+  '.svg': 'image/svg+xml', '.png': 'image/png' };
 const srv = http.createServer((q, s) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (f.endsWith('/')) f += 'index.html';
   fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end();
