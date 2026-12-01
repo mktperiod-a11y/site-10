@@ -117,34 +117,28 @@ function rankChart(h) {
 }
 
 // 웹 순위 실측 흐름(Tranco, 최근 90일). 순위는 로그 척도, 위쪽이 상위.
+// 주간 평균 웹 순위 막대(최근 8주). 순위는 로그 척도, 세로 폭 최소 범위로 작은 변화가 과장되지 않게 한다.
 function webChart(v) {
-  const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-90);
-  if (ds.length < 2) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
-  const W = 600, H = 160, P = 8;
-  const ranks = ds.map(d => h[d]), best = Math.min(...ranks), worst = Math.max(...ranks);
-  const mid0 = (Math.log10(best) + Math.log10(worst)) / 2, half = Math.max((Math.log10(worst) - Math.log10(best)) / 2, 0.15);
-  const lo = mid0 - half, hi = mid0 + half;
-  const x = i => P + i * (W - 2 * P) / (ds.length - 1), y = r => 10 + (Math.log10(r) - lo) * (H - 20) / (hi - lo);
-  const line = ranks.map((r, i) => `${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(' ');
-  const area = `${x(0).toFixed(1)},${H} ${line} ${x(ds.length - 1).toFixed(1)},${H}`;
+  const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-56);
+  if (ds.length < 14) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
+  const weeks = [];
+  for (let i = ds.length; i > 0; i -= 7) weeks.unshift(ds.slice(Math.max(0, i - 7), i));
+  const avg = weeks.map(w => Math.round(w.reduce((a, d) => a + h[d], 0) / w.length));
+  const ls = avg.map(r => -Math.log10(r)), mx = Math.max(...ls), mn = Math.min(...ls);
+  const mid = (mx + mn) / 2, half = Math.max((mx - mn) / 2, 0.15);
+  const pct = l => Math.round(20 + 75 * (l - (mid - half)) / (2 * half));
+  const n = avg.length, now = avg.at(-1), diff = avg[0] - now;
+  const bars = avg.map((r, i) => `<li class="${i === n - 1 ? 'now' : ''}" title="${r.toLocaleString()}위">`
+    + `<span class="bar bh${pct(-Math.log10(r))}"></span></li>`).join('');
+  const chg = diff > 0 ? `<span class="wchg up">▲ ${diff.toLocaleString()}계단 <em>${n}주 전보다</em></span>`
+    : diff < 0 ? `<span class="wchg dn">▼ ${(-diff).toLocaleString()}계단 <em>${n}주 전보다</em></span>`
+      : `<span class="wchg eq">${n}주 전과 같아요</span>`;
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
-  const grid = [0.25, 0.5, 0.75].map(t => `<line x1="0" x2="${W}" y1="${(H * t).toFixed(1)}" y2="${(H * t).toFixed(1)}"/>`).join('');
-  const first = ranks[0], last = ranks.at(-1), diff = first - last;
-  const chg = diff > 0 ? `<span class="wchg up">▲ ${diff.toLocaleString()}계단 <em>90일 전보다</em></span>`
-    : diff < 0 ? `<span class="wchg dn">▼ ${(-diff).toLocaleString()}계단 <em>90일 전보다</em></span>`
-      : '<span class="wchg eq">90일 전과 같아요</span>';
-  const lx = (x(ds.length - 1) / W * 100).toFixed(2), ly = (y(last) / H * 100).toFixed(2);
-  const data = ds.map((d, i) => `${md(d)}:${ranks[i]}`).join(',');
-  const xh = [0, Math.floor((ds.length - 1) / 2), ds.length - 1].map(i => `<span>${md(ds[i])}</span>`).join('');
-  return `<div class="chead"><p class="clabel">웹 방문 순위 · 최근 90일</p>`
-    + `<div class="cbig">${last.toLocaleString()}<small>위</small></div>${chg}</div>`
-    + `<div class="wbox"><svg class="wchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" data-pts="${data}" `
-    + `role="img" aria-label="최근 ${ds.length}일 웹 순위 ${first.toLocaleString()}위에서 ${last.toLocaleString()}위">`
-    + `<g class="wg">${grid}</g><polygon class="warea" points="${area}"/><polyline points="${line}"/>`
-    + `<line class="wnowl" x1="${x(ds.length - 1).toFixed(1)}" x2="${x(ds.length - 1).toFixed(1)}" `
-    + `y1="${y(last).toFixed(1)}" y2="${H}"/></svg>`
-    + `<span class="wdot" data-x="${lx}" data-y="${ly}"></span><div class="wtip" hidden></div></div>`
-    + `<div class="wx">${xh}</div><p class="small">위로 갈수록 방문이 많아요 · 출처 Tranco 공개 목록</p>`;
+  return `<div class="chead"><p class="clabel">웹 방문 순위 · 이번 주 평균 (최근 ${n}주)</p>`
+    + `<div class="cbig">${now.toLocaleString()}<small>위</small></div>${chg}</div>`
+    + `<div class="sbox"><ol class="sbars" aria-label="최근 ${n}주 주간 평균 웹 순위 ${avg.map(r => r.toLocaleString()).join(', ')}위">`
+    + `${bars}</ol></div><div class="wx"><span>${md(weeks[0][0])}</span><span class="xnow">이번 주</span></div>`
+    + '<p class="small">막대가 높을수록 방문이 많아요 · 출처 Tranco 공개 목록</p>';
 }
 
 // 점수 기록이 7회 미만이면 최근 14일 웹 순위 실측(Tranco)으로 흐름을 보여 준다. 위로 갈수록 상위.

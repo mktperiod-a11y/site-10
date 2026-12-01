@@ -242,3 +242,4 @@ border-radius:999px;padding:4px 10px}
 .savg em{position:absolute;left:0;top:-18px;font-style:normal;font-size:11px;font-weight:700;color:var(--muted);
 background:var(--surface);padding:0 4px}
 .wx .xnow{background:var(--ink);color:var(--surface);border-radius:999px;padding:1px 9px;font-weight:700}
+.sbars li.now .bar{background:#e0b000}.ccard .sbars .bar{min-height:4px}
