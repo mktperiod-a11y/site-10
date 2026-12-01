@@ -108,9 +108,6 @@ font:inherit;border-radius:var(--r)}
 .board .first{margin:0;font-size:14px;color:#e8eef3}
 .wchart{width:100%;height:auto}.wchart polyline{fill:none;stroke:var(--up);stroke-width:2}.wchart text{font-size:11px;fill:var(--muted)}
 .wl{display:inline-flex;align-items:center;min-height:32px}
-.wl img{height:28px;width:auto;max-width:132px;object-fit:contain;background:#fff;
-padding:2px 5px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
-.top .wl img{height:34px;max-width:150px}
 .dhead .dlogo{height:44px;width:auto;max-width:200px;background:#fff;padding:4px 8px;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
 .vin{display:inline-flex;align-items:center;gap:8px}
 /* 가독성: 행 간격 넓힘, 1~3위는 배경 대신 왼쪽 강조선 + 진한 배지 */
@@ -134,7 +131,6 @@ padding:2px 5px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .top td:first-child{box-shadow:none}
 .board{border-top:0}
 .grid thead th{border-bottom:1px solid var(--line)}
-.wl img,.top .wl img{width:120px;height:34px;max-width:none;object-fit:contain;box-sizing:border-box;padding:3px 6px}
 .vin{width:120px;min-height:34px}
 /* 로고: 테두리·배경 없이 계산된 크기 그대로 */
 .wl img,.top .wl img{background:none;box-shadow:none;padding:0;border-radius:0;object-fit:contain;max-width:none}
@@ -146,5 +142,4 @@ padding:2px 5px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .bchip{display:inline-block;padding:5px 10px;border-radius:999px;background:var(--ad-bg);color:var(--ad);font-weight:700;font-size:13px;
 white-space:nowrap}
 @media (max-width:760px){.kpis div:last-child{grid-column:auto}}
-.wl img,.top .wl img{width:auto;height:auto;object-position:left center}
-@media (max-width:600px){.wl img,.top .wl img{max-width:120px;height:auto}}
+@media (max-width:600px){.vend .wl img{max-width:120px;height:auto}}

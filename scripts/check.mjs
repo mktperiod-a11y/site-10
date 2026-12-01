@@ -44,11 +44,14 @@ for (const w of [360, 390, 768, 1024, 1440]) for (const pg of pages) {
     document.querySelectorAll('img').forEach(i => i.loading = 'eager');
     const small = [...document.querySelectorAll('a,button')].filter(e => { const b = e.getBoundingClientRect();
       return b.width && getComputedStyle(e).display !== 'inline' && (b.height < 24 || b.width < 24); }).length;
-    return { hs: document.documentElement.scrollWidth > innerWidth, small };
+    const big = [...document.querySelectorAll('.wl img')].filter(i => { const b = i.getBoundingClientRect();
+      return b.width > 170 || b.height > 50; }).length;
+    return { hs: document.documentElement.scrollWidth > innerWidth, small, big };
   });
   await p.waitForTimeout(150);
   const broken = await p.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).length);
   if (r.hs) fails.push(`가로 스크롤 ${w}px ${pg}`); if (broken) fails.push(`깨진 이미지 ${broken} ${w}px ${pg}`);
+  if (r.big) fails.push(`로고 크기 초과 ${r.big} ${w}px ${pg}`);
   if (r.small) fails.push(`작은 터치 대상 ${r.small} ${w}px ${pg}`);
   if (errs.length) fails.push(`콘솔 오류 ${w}px ${pg}: ${errs[0].slice(0, 80)}`);
   await p.close();

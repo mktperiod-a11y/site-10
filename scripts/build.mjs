@@ -33,7 +33,19 @@ const asset = (name, body) => {
   fs.writeFileSync(path.join(OUT, f), body);
   return f;
 };
-const CSS = asset('site.css', fs.readFileSync('src/site.css'));
+const hasLogo = v => fs.existsSync(`assets/logos/${v.id}.webp`);
+// 로고 시각 보정: 여백을 걷어 낸 원본 비율을 유지한 채 보이는 면적이 비슷하도록 크기를 계산한다.
+const LOGO = {};
+for (const v of V) {
+  if (!hasLogo(v)) continue;
+  const m = await sharp(`assets/logos/${v.id}.webp`).metadata(), a = m.width / m.height;
+  let h = Math.sqrt(5200 / a), w = h * a;
+  if (h > 46) { h = 46; w = h * a; }
+  if (w > 168) { w = 168; h = w / a; }
+  LOGO[v.id] = { w: Math.round(w), h: Math.round(h) };
+}
+const logoCss = Object.entries(LOGO).map(([id, s]) => `.vend .lg-${id}{width:${s.w}px;height:${s.h}px}`).join('\n');
+const CSS = asset('site.css', Buffer.concat([fs.readFileSync('src/site.css'), Buffer.from('\n' + logoCss + '\n')]));
 const APP = asset('app.js', fs.readFileSync('src/app.js'));
 const GO = asset('go.js', fs.readFileSync('src/go.js'));
 for (const v of V) {
@@ -48,19 +60,8 @@ const icon = (v, pre = '', size = 24) => fs.existsSync(`assets/icons/${v.id}.web
   ? `<img src="${pre}i/i-${v.id}.webp" alt="" width="${size}" height="${size}" loading="lazy">`
   : `<span class="ini" aria-hidden="true">${esc(v.name[0])}</span>`;
 // 순위표·혜택표 업체 표시: 공식 PC 로고가 있으면 로고(대체텍스트=업체명), 없으면 아이콘+업체명
-const hasLogo = v => fs.existsSync(`assets/logos/${v.id}.webp`);
-// 로고 시각 보정: 여백을 걷어 낸 원본 비율을 유지한 채 보이는 면적이 비슷하도록 크기를 계산한다.
-const LOGO = {};
-for (const v of V) {
-  if (!hasLogo(v)) continue;
-  const m = await sharp(`assets/logos/${v.id}.webp`).metadata(), a = m.width / m.height;
-  let h = Math.sqrt(5200 / a), w = h * a;
-  if (h > 46) { h = 46; w = h * a; }
-  if (w > 168) { w = 168; h = w / a; }
-  LOGO[v.id] = { w: Math.round(w), h: Math.round(h) };
-}
 const brand = (v, href, pre = '') => hasLogo(v)
-  ? `<a class="nm wl" href="${href}"><img src="${pre}i/l-${v.id}.webp" alt="${esc(v.name)}" width="${LOGO[v.id].w}" height="${LOGO[v.id].h}" loading="lazy"></a>`
+  ? `<a class="nm wl" href="${href}"><img class="lg-${v.id}" src="${pre}i/l-${v.id}.webp" alt="${esc(v.name)}" width="${LOGO[v.id].w}" height="${LOGO[v.id].h}" loading="lazy"></a>`
   : `<span class="vin">${icon(v, pre)}<a class="nm" href="${href}">${esc(v.name)}</a></span>`;
 const visible = id => (B[id] || [])
   .filter(b => b.status !== 'ended' && !(b.expiresAt && b.expiresAt < todayKst()));
