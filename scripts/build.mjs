@@ -114,6 +114,20 @@ function webChart(v) {
     + `<p class="small">${ds.length}일 실측 · 출처 Tranco 공개 목록 · 숫자가 작을수록 방문이 많아요</p>`;
 }
 
+// 점수 기록이 7회 미만이면 최근 14일 웹 순위 실측(Tranco)으로 흐름을 보여 준다. 위로 갈수록 상위.
+const SCORE_MIN = 7;
+function webSpark(v, W = 72, H = 22) {
+  const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-14);
+  if (ds.length < 2) return '<span class="eq">기록 쌓는 중</span>';
+  const ys = ds.map(d => -Math.log10(h[d])), mx = Math.max(...ys), mn = Math.min(...ys);
+  const span = Math.max(mx - mn, 0.05), mid = (mx + mn) / 2;
+  const pts = ys.map((y, i) => `${(i * W / (ds.length - 1)).toFixed(1)},${(H / 2 - (y - mid) * (H - 4) / span).toFixed(1)}`);
+  const c = h[ds.at(-1)] < h[ds[0]] ? 'u' : h[ds.at(-1)] > h[ds[0]] ? 'd' : 'z';
+  return `<svg class="spark ${c}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 ${ds.length}일 웹 순위 `
+    + `${h[ds[0]].toLocaleString()}위에서 ${h[ds.at(-1)].toLocaleString()}위"><polyline points="${pts.join(' ')}"/></svg>`;
+}
+const useWeb = () => (R?.rows || []).some(r => (r.scores?.length || 0) < SCORE_MIN);
+
 function page({ title, desc, body, pre = '', noindex = false, ld = null, script = true }) {
   const csp = "default-src 'self'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; "
     + "object-src 'none'; form-action 'none'; base-uri 'self'";
@@ -185,7 +199,7 @@ function home() {
       + `${sd(r) ? signed(sd(r), 1) : '0.0'}</span></td>
 <td class="num c-web fl-${cls(webPct(r))}">${webTxt(r)}${webStep(r)}</td>
 <td class="num c-tr">${r.trendPct == null ? '–' : pct(r.trendPct)}</td>
-<td class="c-sp">${spark(r.scores)}</td>
+<td class="c-sp">${useWeb() ? webSpark(v) : spark(r.scores)}</td>
 <td class="ben c-ben">${b0 ? benText(b0) : '<span class="eq">미확인</span>'}</td>
 <td class="c-go"><a class="go" href="v/${v.id}.html">상세<span class="sr"> ${esc(v.name)}</span></a></td></tr>`;
   }).join('\n');
@@ -194,13 +208,14 @@ function home() {
   const table = !R ? '' : `<table class="grid" id="rank"><caption class="sr">${month} 웹하드 순위표. 열 제목 버튼으로 정렬할 수 있어요.</caption>
 <thead><tr><th scope="col" data-sort="rank" aria-sort="ascending"><button type="button">순위</button></th><th scope="col">변동</th>
 <th scope="col">업체</th>${th('점수 · 전일비', 'sd')}${th('웹 순위', 'web', 'c-web')}${th('3주 상승세', 'tr', 'c-tr')}
-<th scope="col" class="c-sp">점수 추이(14회)</th><th scope="col" class="c-ben">가입 혜택</th>
+<th scope="col" class="c-sp">최근 2주 ${useWeb() ? '웹 순위' : '점수'} 흐름</th><th scope="col" class="c-ben">가입 혜택</th>
 <th scope="col" class="c-go"><span class="sr">상세</span></th></tr></thead><tbody>${trs}</tbody></table>`;
   const ld = R && { '@context': 'https://schema.org', '@type': 'ItemList', name: `${month} 웹하드 순위`,
     itemListElement: rows.map(r => ({ '@type': 'ListItem', position: r.rank, name: byId(r.id).name, url: `v/${r.id}.html` })) };
   const body = `<div class="wrap">${statusLine()}<h1>${month} 웹하드 순위</h1>
 ${R ? board(rows) : ''}<p class="lede">웹하드 ${rows.length || V.length}곳을 공개 지표로 매일 비교해요.
-<a href="method.html">계산 기준 보기</a></p>${table}${rows.some(r => r.ad) ? adNote : ''}</div>`;
+<a href="method.html">계산 기준 보기</a></p>${table}${useWeb() && R ? '<p class="note">점수 기록이 1주일치 쌓이기 전까지 흐름 칸은 실측 웹 순위(Tranco)로 보여 드려요.</p>' : ''}
+${rows.some(r => r.ad) ? adNote : ''}</div>`;
   write('index.html', page({ title: `${month} 웹하드 순위 · 추천 비교 | 웹하드인덱스`, ld, body,
     desc: `${month} 웹하드 순위를 웹 트래픽과 앱 다운로드 지표로 매일 비교해요. `
       + '업체별 점수 등락과 최근 흐름, 가입 혜택·이벤트를 한 표에서 확인하세요.' }));
