@@ -51,13 +51,10 @@ jobs:
           echo "::error::순위 계산에 실패했어요. 기록은 저장했고, 배포는 하지 않습니다."
           exit 1
 
-  deploy:
+  build:
     needs: data
     if: always() && (needs.data.result == 'success' || needs.data.result == 'skipped')
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -79,5 +76,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+
+  # 업로드 직후 목록 반영이 늦는 경우가 있어 작업을 나누고, 실패 시 30초 뒤 한 번 더 시도한다.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy2.outputs.page_url || steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
