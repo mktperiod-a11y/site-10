@@ -133,6 +133,10 @@ function statusLine() {
 
 // ── 홈 ───────────────────────────────────────────────
 function board(rows) {
+  if (rows.every(r => (r.scores?.length || 0) < 2)) {
+    return '<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>전일 대비 점수</h2>'
+      + '<p class="first">첫 집계예요. 다음 갱신부터 전일 대비 등락을 보여 드려요.</p></div></section>';
+  }
   const up = rows.filter(r => sd(r) > 0).length, dn = rows.filter(r => sd(r) < 0).length;
   const byW = rows.filter(r => webPct(r)).sort((a, b) => webPct(b) - webPct(a));
   const li = r => `<li><a href="v/${r.id}.html">${esc(byId(r.id).name)}</a><span class="${webPct(r) > 0 ? 'u' : 'd'}">`
