@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
+import sharp from 'sharp';
 
 const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const V = read(process.env.VENDORS || 'data/vendors.json');
@@ -48,8 +49,18 @@ const icon = (v, pre = '', size = 24) => fs.existsSync(`assets/icons/${v.id}.web
   : `<span class="ini" aria-hidden="true">${esc(v.name[0])}</span>`;
 // 순위표·혜택표 업체 표시: 공식 PC 로고가 있으면 로고(대체텍스트=업체명), 없으면 아이콘+업체명
 const hasLogo = v => fs.existsSync(`assets/logos/${v.id}.webp`);
+// 로고 시각 보정: 여백을 걷어 낸 원본 비율을 유지한 채 보이는 면적이 비슷하도록 크기를 계산한다.
+const LOGO = {};
+for (const v of V) {
+  if (!hasLogo(v)) continue;
+  const m = await sharp(`assets/logos/${v.id}.webp`).metadata(), a = m.width / m.height;
+  let h = Math.sqrt(5200 / a), w = h * a;
+  if (h > 46) { h = 46; w = h * a; }
+  if (w > 168) { w = 168; h = w / a; }
+  LOGO[v.id] = { w: Math.round(w), h: Math.round(h) };
+}
 const brand = (v, href, pre = '') => hasLogo(v)
-  ? `<a class="nm wl" href="${href}"><img src="${pre}i/l-${v.id}.webp" alt="${esc(v.name)}" height="28" loading="lazy"></a>`
+  ? `<a class="nm wl" href="${href}"><img src="${pre}i/l-${v.id}.webp" alt="${esc(v.name)}" width="${LOGO[v.id].w}" height="${LOGO[v.id].h}" loading="lazy"></a>`
   : `<span class="vin">${icon(v, pre)}<a class="nm" href="${href}">${esc(v.name)}</a></span>`;
 const visible = id => (B[id] || [])
   .filter(b => b.status !== 'ended' && !(b.expiresAt && b.expiresAt < todayKst()));
@@ -143,7 +154,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 <a href="${pre}benefits.html">혜택</a><a href="${pre}method.html">계산 기준</a></nav>
 <a class="brand" href="${pre}./"><span class="mark" aria-hidden="true"></span>웹하드인덱스</a></div></header>
 <main id="main">${body}</main>
-<footer class="foot"><div class="wrap">점수는 공개 지표(웹 트래픽 순위·웹 순위 상승세·Google Play 다운로드 구간)를
+<footer class="foot"><div class="wrap">점수는 공개 지표(웹 트래픽 순위·Google Play 다운로드 구간 등)를
 10점 만점으로 환산한 종합 점수이며 앱 평점이 아닙니다. 혜택은 업체 공식 화면에서 다시 확인해 주세요.</div></footer>
 </body></html>`;
 }
@@ -163,23 +174,23 @@ function statusLine() {
 // ── 홈 ───────────────────────────────────────────────
 function board(rows) {
   if (rows.every(r => (r.scores?.length || 0) < 2)) {
-    return '<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>전일 대비 점수</h2>'
-      + '<p class="first">첫 집계예요. 다음 갱신부터 전일 대비 등락을 보여 드려요.</p></div></section>';
+    return '<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>어제와 비교한 점수</h2>'
+      + '<p class="first">첫 집계예요. 다음 갱신부터 어제와 비교한 변화를 보여 드려요.</p></div></section>';
   }
   const up = rows.filter(r => sd(r) > 0).length, dn = rows.filter(r => sd(r) < 0).length;
   if (!up && !dn) {
-    return '<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>전일 대비 점수</h2>'
+    return '<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>어제와 비교한 점수</h2>'
       + '<p class="first">직전 갱신과 비교해 점수가 바뀐 업체가 없어요.</p></div></section>';
   }
   const byW = rows.filter(r => webPct(r)).sort((a, b) => webPct(b) - webPct(a));
   const li = r => `<li><a href="v/${r.id}.html">${esc(byId(r.id).name)}</a><span class="${webPct(r) > 0 ? 'u' : 'd'}">`
     + `${webPct(r) > 0 ? '▲' : '▼'}${Math.abs(webPct(r)).toFixed(1)}% `
     + `<small>(${Math.abs(r.webPrev - r.web).toLocaleString()}계단)</small></span></li>`;
-  return `<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>전일 대비 점수</h2><div class="mkt">
+  return `<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>어제와 비교한 점수</h2><div class="mkt">
 <span class="u"><b>${up}</b>상승</span>
 <span class="d"><b>${dn}</b>하락</span></div></div>
-<div><h2>웹 순위 급등 (전일비)</h2><ol class="mov">${byW.filter(r => webPct(r) > 0).slice(0, 3).map(li).join('')}</ol></div>
-<div><h2>웹 순위 급락 (전일비)</h2><ol class="mov">${byW.filter(r => webPct(r) < 0).reverse().slice(0, 3).map(li).join('')}</ol></div>
+<div><h2>웹 순위 많이 오른 곳</h2><ol class="mov">${byW.filter(r => webPct(r) > 0).slice(0, 3).map(li).join('')}</ol></div>
+<div><h2>웹 순위 많이 내린 곳</h2><ol class="mov">${byW.filter(r => webPct(r) < 0).reverse().slice(0, 3).map(li).join('')}</ol></div>
 </section>`;
 }
 function home() {
@@ -198,16 +209,15 @@ function home() {
 <td class="num sc fl-${cls(sd(r))}">${shown[i]}<small>/10</small><span class="chg c-${cls(sd(r))}">`
       + `${sd(r) ? signed(sd(r), 1) : '0.0'}</span></td>
 <td class="num c-web fl-${cls(webPct(r))}">${webTxt(r)}${webStep(r)}</td>
-<td class="num c-tr">${r.trendPct == null ? '–' : pct(r.trendPct)}</td>
 <td class="c-sp">${useWeb() ? webSpark(v) : spark(r.scores)}</td>
-<td class="ben c-ben">${b0 ? benText(b0) : '<span class="eq">미확인</span>'}</td>
+<td class="ben c-ben">${b0 ? `<span class="bchip">${benText(b0)}</span>` : '<span class="eq">미확인</span>'}</td>
 <td class="c-go"><a class="go" href="v/${v.id}.html">상세<span class="sr"> ${esc(v.name)}</span></a></td></tr>`;
   }).join('\n');
   const th = (label, key, c = '') => `<th scope="col" class="num ${c}"${key ? ` data-sort="${key}" aria-sort="none"` : ''}>`
     + `${key ? `<button type="button">${label}</button>` : label}</th>`;
   const table = !R ? '' : `<table class="grid" id="rank"><caption class="sr">${month} 웹하드 순위표. 열 제목 버튼으로 정렬할 수 있어요.</caption>
 <thead><tr><th scope="col" data-sort="rank" aria-sort="ascending"><button type="button">순위</button></th><th scope="col">변동</th>
-<th scope="col">업체</th>${th('점수 · 전일비', 'sd')}${th('웹 순위', 'web', 'c-web')}${th('3주 상승세', 'tr', 'c-tr')}
+<th scope="col">업체</th>${th('점수', 'sd')}${th('웹 순위', 'web', 'c-web')}
 <th scope="col" class="c-sp">최근 2주 ${useWeb() ? '웹 순위' : '점수'} 흐름</th><th scope="col" class="c-ben">가입 혜택</th>
 <th scope="col" class="c-go"><span class="sr">상세</span></th></tr></thead><tbody>${trs}</tbody></table>`;
   const ld = R && { '@context': 'https://schema.org', '@type': 'ItemList', name: `${month} 웹하드 순위`,
@@ -232,7 +242,6 @@ function detail(v) {
 <div><dt>종합 점수</dt><dd><b>${SHOWN[r.id]}</b>/10 <span class="c-${cls(sd(r))}">${signed(sd(r), 1) || '0.0'}</span></dd></div>
 <div><dt>순위 변동</dt><dd>${move(r.move)}</dd></div>
 <div><dt>웹 순위 (Tranco)</dt><dd>${webTxt(r)} ${webStep(r)}</dd></div>
-<div><dt>3주 상승세</dt><dd>${r.trendPct == null ? '–' : pct(r.trendPct)}</dd></div>
 <div><dt>Play 다운로드</dt><dd>${esc(r.dl ?? '앱 없음')}</dd></div></dl>
 ${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 오늘 순위에는 운영 기준이 일부 더해졌어요. 참고 순위로 봐 주세요.</p>` : ''}`;
   const trend = `<section class="card"><h2>웹 순위 흐름 (최근 90일 실측)</h2>${webChart(v)}</section>`
@@ -248,7 +257,6 @@ ${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 
 <p><a class="btn" href="../go/${v.id}.html" rel="nofollow">공식 사이트로 이동</a></p></section>
 <section class="card"><h2>지표 설명</h2><ul class="small">
 <li><b>웹 순위</b>: Tranco 목록의 등록 도메인 순위예요. 숫자가 작을수록 방문이 많아요.</li>
-<li><b>3주 상승세</b>: 3주 전과 비교한 웹 순위 변화율이에요.</li>
 <li><b>Play 다운로드</b>: Google Play 한국 기준 다운로드 구간의 하한값이에요.</li></ul>
 <p class="small"><a href="../method.html">계산 기준 자세히 보기</a></p></section>
 <section class="card"><h2>다른 업체 보기</h2><ul class="olist">${others}</ul></section></div></div>`;
@@ -257,7 +265,7 @@ ${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 
     { '@type': 'ListItem', position: 2, name: v.name }] };
   write(`v/${v.id}.html`, page({ pre: '../', ld, body,
     title: `${v.name} 웹하드 순위·종합 점수와 가입 혜택 이벤트 | 웹하드인덱스`,
-    desc: `${v.name}의 오늘 웹하드 순위와 10점 만점 종합 점수, 전일 대비 등락, 최근 순위 흐름, `
+    desc: `${v.name}의 오늘 웹하드 순위와 10점 만점 종합 점수와 어제와 비교한 변화, 최근 순위 흐름, `
       + '웹 트래픽·앱 다운로드 지표와 가입 혜택·이벤트를 한곳에서 확인하세요.' }));
 }
 
@@ -318,7 +326,7 @@ function method() {
 <section class="card"><h2>자주 묻는 질문</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></section>
 </div>`;
   write('method.html', page({ body, ld, title: '웹하드 순위 계산 기준과 지표 설명, 자주 묻는 질문 | 웹하드인덱스',
-    desc: '웹하드인덱스가 순위를 매기는 방법이에요. 웹 트래픽 순위와 상승세, 구글 플레이 앱 다운로드 구간을 매일 수집해 10점 만점 종합 점수로 환산하는 과정을 설명합니다.' }));
+    desc: '웹하드인덱스가 순위를 매기는 방법이에요. 웹 트래픽 순위, 구글 플레이 앱 다운로드 구간을 매일 수집해 10점 만점 종합 점수로 환산하는 과정을 설명합니다.' }));
 }
 
 function notFound() {
