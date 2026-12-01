@@ -1,0 +1,333 @@
+{
+ "updatedAt": "2026-12-01T04:53:45.779Z",
+ "checkedAt": "2026-12-01T04:53:45.779Z",
+ "nextAt": "2026-12-02T00:17:00.000Z",
+ "sig": "[[\"ondisk\",1,8.581,false],[\"filesun\",2,8.117,false],[\"kdisk\",3,6.968,false],[\"yesfile\",4,6.968,false],[\"filejo\",5,6.523,false],[\"filemong\",6,5.788,false],[\"tple\",7,5.436,false],[\"filebogo\",8,5.409,false],[\"filemaru\",9,5.37,false],[\"bigfile\",10,5.193,false],[\"todisk\",11,5.143,false],[\"filenori\",12,5.131,false],[\"filekuki\",13,4.774,false],[\"ssadafile\",14,3.579,false],[\"wedisk\",15,2.936,false],[\"geniefile\",16,2.427,false],[\"filestar\",17,2.4,false],[\"filecity\",18,1.896,false]]",
+ "pending": [],
+ "rows": [
+  {
+   "id": "ondisk",
+   "rank": 1,
+   "move": null,
+   "ad": false,
+   "web": 9135,
+   "webPrev": 9100,
+   "webDate": "2026-11-30",
+   "trendPct": 0.5911330049261032,
+   "dlMin": 500000,
+   "dl": "50만+",
+   "history": [
+    1
+   ],
+   "scores": [
+    8.581
+   ]
+  },
+  {
+   "id": "filesun",
+   "rank": 2,
+   "move": null,
+   "ad": false,
+   "web": 22096,
+   "webPrev": 22110,
+   "webDate": "2026-11-30",
+   "trendPct": 0.31679942070963474,
+   "dlMin": 500000,
+   "dl": "50만+",
+   "history": [
+    2
+   ],
+   "scores": [
+    8.117
+   ]
+  },
+  {
+   "id": "kdisk",
+   "rank": 3,
+   "move": null,
+   "ad": false,
+   "web": 28237,
+   "webPrev": 28976,
+   "webDate": "2026-11-30",
+   "trendPct": 160.1551156284308,
+   "dlMin": 50000,
+   "dl": "5만+",
+   "history": [
+    3
+   ],
+   "scores": [
+    6.968
+   ]
+  },
+  {
+   "id": "yesfile",
+   "rank": 4,
+   "move": null,
+   "ad": false,
+   "web": 184966,
+   "webPrev": 184208,
+   "webDate": "2026-11-30",
+   "trendPct": -2.649135516797685,
+   "dlMin": 500000,
+   "dl": "50만+",
+   "history": [
+    4
+   ],
+   "scores": [
+    6.968
+   ]
+  },
+  {
+   "id": "filejo",
+   "rank": 5,
+   "move": null,
+   "ad": false,
+   "web": 22727,
+   "webPrev": 22768,
+   "webDate": "2026-11-30",
+   "trendPct": -0.14960179522154338,
+   "dlMin": 100000,
+   "dl": "10만+",
+   "history": [
+    5
+   ],
+   "scores": [
+    6.523
+   ]
+  },
+  {
+   "id": "filemong",
+   "rank": 6,
+   "move": null,
+   "ad": false,
+   "web": 90931,
+   "webPrev": 90914,
+   "webDate": "2026-11-30",
+   "trendPct": -1.06344371006587,
+   "dlMin": 100000,
+   "dl": "10만+",
+   "history": [
+    6
+   ],
+   "scores": [
+    5.788
+   ]
+  },
+  {
+   "id": "tple",
+   "rank": 7,
+   "move": null,
+   "ad": false,
+   "web": 208881,
+   "webPrev": 209499,
+   "webDate": "2026-11-30",
+   "trendPct": 4.55714018986888,
+   "dlMin": 100000,
+   "dl": "10만+",
+   "history": [
+    7
+   ],
+   "scores": [
+    5.436
+   ]
+  },
+  {
+   "id": "filebogo",
+   "rank": 8,
+   "move": null,
+   "ad": false,
+   "web": 197570,
+   "webPrev": 198724,
+   "webDate": "2026-11-30",
+   "trendPct": 0.6058612137470165,
+   "dlMin": 100000,
+   "dl": "10만+",
+   "history": [
+    8
+   ],
+   "scores": [
+    5.409
+   ]
+  },
+  {
+   "id": "filemaru",
+   "rank": 9,
+   "move": null,
+   "ad": false,
+   "web": 196512,
+   "webPrev": 196468,
+   "webDate": "2026-11-30",
+   "trendPct": -2.1764574173587348,
+   "dlMin": 100000,
+   "dl": "10만+",
+   "history": [
+    9
+   ],
+   "scores": [
+    5.37
+   ]
+  },
+  {
+   "id": "bigfile",
+   "rank": 10,
+   "move": null,
+   "ad": false,
+   "web": 84498,
+   "webPrev": 84646,
+   "webDate": "2026-11-30",
+   "trendPct": 1.9420578001846156,
+   "dlMin": 50000,
+   "dl": "5만+",
+   "history": [
+    10
+   ],
+   "scores": [
+    5.193
+   ]
+  },
+  {
+   "id": "todisk",
+   "rank": 11,
+   "move": null,
+   "ad": false,
+   "web": 86925,
+   "webPrev": 86897,
+   "webDate": "2026-11-30",
+   "trendPct": -0.49467932125395464,
+   "dlMin": 50000,
+   "dl": "5만+",
+   "history": [
+    11
+   ],
+   "scores": [
+    5.143
+   ]
+  },
+  {
+   "id": "filenori",
+   "rank": 12,
+   "move": null,
+   "ad": false,
+   "web": 88109,
+   "webPrev": 88089,
+   "webDate": "2026-11-30",
+   "trendPct": -0.8307891361835962,
+   "dlMin": 50000,
+   "dl": "5만+",
+   "history": [
+    12
+   ],
+   "scores": [
+    5.131
+   ]
+  },
+  {
+   "id": "filekuki",
+   "rank": 13,
+   "move": null,
+   "ad": false,
+   "web": 186089,
+   "webPrev": 185669,
+   "webDate": "2026-11-30",
+   "trendPct": 1.3848212414489858,
+   "dlMin": 50000,
+   "dl": "5만+",
+   "history": [
+    13
+   ],
+   "scores": [
+    4.774
+   ]
+  },
+  {
+   "id": "ssadafile",
+   "rank": 14,
+   "move": null,
+   "ad": false,
+   "web": 572008,
+   "webPrev": 525012,
+   "webDate": "2026-11-30",
+   "trendPct": -66.07442553251003,
+   "dlMin": 100000,
+   "dl": "10만+",
+   "history": [
+    14
+   ],
+   "scores": [
+    3.579
+   ]
+  },
+  {
+   "id": "wedisk",
+   "rank": 15,
+   "move": null,
+   "ad": false,
+   "web": 85023,
+   "webPrev": 85066,
+   "webDate": "2026-11-30",
+   "trendPct": 1.6971878197664214,
+   "dlMin": 0,
+   "dl": null,
+   "history": [
+    15
+   ],
+   "scores": [
+    2.936
+   ]
+  },
+  {
+   "id": "geniefile",
+   "rank": 16,
+   "move": null,
+   "ad": false,
+   "web": 215382,
+   "webPrev": 215220,
+   "webDate": "2026-11-30",
+   "trendPct": -0.016714488675928507,
+   "dlMin": 5000,
+   "dl": "5,000+",
+   "history": [
+    16
+   ],
+   "scores": [
+    2.427
+   ]
+  },
+  {
+   "id": "filestar",
+   "rank": 17,
+   "move": null,
+   "ad": false,
+   "web": 707337,
+   "webPrev": 707195,
+   "webDate": "2026-11-30",
+   "trendPct": -5.694880940767977,
+   "dlMin": 10000,
+   "dl": "1만+",
+   "history": [
+    17
+   ],
+   "scores": [
+    2.4
+   ]
+  },
+  {
+   "id": "filecity",
+   "rank": 18,
+   "move": null,
+   "ad": false,
+   "web": 498226,
+   "webPrev": 500789,
+   "webDate": "2026-11-30",
+   "trendPct": -6.276268199572077,
+   "dlMin": 5000,
+   "dl": "5,000+",
+   "history": [
+    18
+   ],
+   "scores": [
+    1.896
+   ]
+  }
+ ]
+}

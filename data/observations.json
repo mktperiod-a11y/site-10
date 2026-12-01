@@ -1,0 +1,255 @@
+{
+ "at": "2026-12-01T04:52:56.735Z",
+ "vendors": {
+  "ondisk": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 9135,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 500000,
+    "label": "500,000+",
+    "source": "play"
+   }
+  },
+  "kdisk": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 28237,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 50000,
+    "label": "50,000+",
+    "source": "play"
+   }
+  },
+  "filebogo": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 197570,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 100000,
+    "label": "100,000+",
+    "source": "play"
+   }
+  },
+  "yesfile": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 184966,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 500000,
+    "label": "500,000+",
+    "source": "play"
+   }
+  },
+  "wedisk": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 85023,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "absent",
+    "source": "play"
+   }
+  },
+  "filenori": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 88109,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 50000,
+    "label": "50,000+",
+    "source": "play"
+   }
+  },
+  "filekuki": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 186089,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 50000,
+    "label": "50,000+",
+    "source": "play"
+   }
+  },
+  "filesun": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 22096,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 500000,
+    "label": "500,000+",
+    "source": "play"
+   }
+  },
+  "filejo": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 22727,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 100000,
+    "label": "100,000+",
+    "source": "play"
+   }
+  },
+  "filemong": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 90931,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 100000,
+    "label": "100,000+",
+    "source": "play"
+   }
+  },
+  "tple": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 208881,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 100000,
+    "label": "100,000+",
+    "source": "play"
+   }
+  },
+  "filemaru": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 196512,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 100000,
+    "label": "100,000+",
+    "source": "play"
+   }
+  },
+  "ssadafile": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 572008,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 100000,
+    "label": "100,000+",
+    "source": "play"
+   }
+  },
+  "filecity": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 498226,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 5000,
+    "label": "5,000+",
+    "source": "play"
+   }
+  },
+  "todisk": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 86925,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 50000,
+    "label": "50,000+",
+    "source": "play"
+   }
+  },
+  "filestar": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 707337,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 10000,
+    "label": "10,000+",
+    "source": "play"
+   }
+  },
+  "geniefile": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 215382,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 5000,
+    "label": "5,000+",
+    "source": "play"
+   }
+  },
+  "bigfile": {
+   "web": {
+    "status": "ok",
+    "date": "2026-11-30",
+    "value": 84498,
+    "source": "tranco"
+   },
+   "dl": {
+    "status": "ok",
+    "value": 50000,
+    "label": "50,000+",
+    "source": "play"
+   }
+  }
+ }
+}
