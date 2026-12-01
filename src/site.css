@@ -136,3 +136,15 @@ padding:2px 5px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .grid thead th{border-bottom:1px solid var(--line)}
 .wl img,.top .wl img{width:120px;height:34px;max-width:none;object-fit:contain;box-sizing:border-box;padding:3px 6px}
 .vin{width:120px;min-height:34px}
+/* 로고: 테두리·배경 없이 계산된 크기 그대로 */
+.wl img,.top .wl img{background:none;box-shadow:none;padding:0;border-radius:0;object-fit:contain;max-width:none}
+.wl{min-height:48px}
+.vin{width:auto}
+.dhead .dlogo{background:none;box-shadow:none;padding:0}
+.kpis{grid-template-columns:repeat(4,1fr)}
+/* 가입 혜택 칩 */
+.bchip{display:inline-block;padding:5px 10px;border-radius:999px;background:var(--ad-bg);color:var(--ad);font-weight:700;font-size:13px;
+white-space:nowrap}
+@media (max-width:760px){.kpis div:last-child{grid-column:auto}}
+.wl img,.top .wl img{width:auto;height:auto;object-position:left center}
+@media (max-width:600px){.wl img,.top .wl img{max-width:120px;height:auto}}
