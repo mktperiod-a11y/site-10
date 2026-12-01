@@ -127,7 +127,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 <body><a class="skip" href="#main">본문 바로가기</a>
 <header class="bar"><div class="wrap"><nav class="nav" aria-label="주요 메뉴"><a href="${pre}./">순위</a>
 <a href="${pre}benefits.html">혜택</a><a href="${pre}method.html">계산 기준</a></nav>
-<a class="brand" href="${pre}./">웹하드인덱스</a></div></header>
+<a class="brand" href="${pre}./"><span class="mark" aria-hidden="true"></span>웹하드인덱스</a></div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">점수는 공개 지표(웹 트래픽 순위·웹 순위 상승세·Google Play 다운로드 구간)를
 10점 만점으로 환산한 종합 점수이며 앱 평점이 아닙니다. 혜택은 업체 공식 화면에서 다시 확인해 주세요.</div></footer>
