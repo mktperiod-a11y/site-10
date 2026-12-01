@@ -8,6 +8,7 @@ const V = read(process.env.VENDORS || 'data/vendors.json');
 const B = read(process.env.BENEFITS || 'data/benefits.json').items;
 const RES = process.env.RESULTS || 'data/results/latest.json';
 const R = fs.existsSync(RES) ? read(RES) : null;
+const TR = fs.existsSync('data/tranco.json') ? read('data/tranco.json') : {};
 const OUT = 'dist';
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(`${OUT}/v`, { recursive: true });
@@ -81,7 +82,7 @@ function spark(s, W = 72, H = 22) {
 }
 // 상세용 큰 추이: 순위(계단) + 점수 표
 function rankChart(h) {
-  if (!h || h.length < 2) return '<p class="eq">순위 기록을 쌓는 중이에요.</p>';
+  if (!h || h.length < 2) return '<p class="eq">순위 기록을 쌓는 중이에요. 매일 1회 갱신될 때마다 흐름이 이어져요.</p>';
   const W = 560, H = 110, n = h.length, top = Math.max(1, Math.min(...h) - 1), mx = Math.max(...h) + 1;
   const x = i => 34 + i * (W - 54) / (n - 1), y = r => 12 + (r - top) * (H - 28) / (mx - top);
   const d = h.map((r, i) => `${i ? `H${x(i).toFixed(1)}` : `M${x(0).toFixed(1)},${y(r).toFixed(1)}`}V${y(r).toFixed(1)}`).join('');
@@ -89,6 +90,23 @@ function rankChart(h) {
   return `<svg class="rchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 ${n}회 순위 ${h.join(', ')}위">`
     + `<text x="4" y="${y(top) + 4}">${top}위</text><text x="4" y="${y(mx) + 4}">${mx}위</text>`
     + `<path d="${d}"/>${dots}</svg>`;
+}
+
+// 웹 순위 실측 흐름(Tranco, 최근 90일). 순위는 로그 척도, 위쪽이 상위.
+function webChart(v) {
+  const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-90);
+  if (ds.length < 2) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
+  const W = 560, H = 120, ys = ds.map(d => Math.log10(h[d]));
+  const lo = Math.min(...ys), hi = Math.max(...ys), span = Math.max(hi - lo, 0.05);
+  const x = i => 40 + i * (W - 52) / (ds.length - 1), y = l => 10 + (l - lo) * (H - 30) / span;
+  const pts = ys.map((l, i) => `${x(i).toFixed(1)},${y(l).toFixed(1)}`).join(' ');
+  const best = Math.min(...ds.map(d => h[d])), worst = Math.max(...ds.map(d => h[d]));
+  return `<svg class="wchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ds[0]}부터 ${ds.at(-1)}까지 웹 순위 `
+    + `${h[ds[0]].toLocaleString()}위에서 ${h[ds.at(-1)].toLocaleString()}위, 최고 ${best.toLocaleString()}위">`
+    + `<text x="2" y="${y(lo) + 4}">#${best.toLocaleString()}</text><text x="2" y="${y(lo + span) + 4}">#${worst.toLocaleString()}</text>`
+    + `<polyline points="${pts}"/><text x="40" y="${H - 2}">${ds[0].slice(5)}</text>`
+    + `<text x="${W - 12}" y="${H - 2}" text-anchor="end">${ds.at(-1).slice(5)}</text></svg>`
+    + `<p class="small">${ds.length}일 실측 · 출처 Tranco 공개 목록 · 숫자가 작을수록 방문이 많아요</p>`;
 }
 
 function page({ title, desc, body, pre = '', noindex = false, ld = null, script = true }) {
@@ -135,7 +153,7 @@ function board(rows) {
     + `${webPct(r) > 0 ? '▲' : '▼'}${Math.abs(webPct(r)).toFixed(1)}% `
     + `<small>(${Math.abs(r.webPrev - r.web).toLocaleString()}계단)</small></span></li>`;
   return `<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>전일 대비 점수</h2><div class="mkt">
-<span class="u"><b>${up}</b>상승</span><span class="z"><b>${rows.length - up - dn}</b>보합</span>
+<span class="u"><b>${up}</b>상승</span><span class="z"><b>${rows.length - up - dn}</b>그대로</span>
 <span class="d"><b>${dn}</b>하락</span></div></div>
 <div><h2>웹 순위 급등 (전일비)</h2><ol class="mov">${byW.filter(r => webPct(r) > 0).slice(0, 3).map(li).join('')}</ol></div>
 <div><h2>웹 순위 급락 (전일비)</h2><ol class="mov">${byW.filter(r => webPct(r) < 0).reverse().slice(0, 3).map(li).join('')}</ol></div>
@@ -195,8 +213,9 @@ function detail(v) {
 <div><dt>3주 상승세</dt><dd>${r.trendPct == null ? '–' : pct(r.trendPct)}</dd></div>
 <div><dt>Play 다운로드</dt><dd>${esc(r.dl ?? '앱 없음')}</dd></div></dl>
 ${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 오늘 순위에는 운영 기준이 일부 더해졌어요. 참고 순위로 봐 주세요.</p>` : ''}`;
-  const trend = !r ? '' : `<section class="card"><h2>최근 ${r.history.length}회 순위 흐름</h2>${rankChart(r.history)}
-<p class="small">점수: ${r.scores.map(s => s.toFixed(1)).join(' → ')}</p></section>`;
+  const trend = `<section class="card"><h2>웹 순위 흐름 (최근 90일 실측)</h2>${webChart(v)}</section>`
+    + (!r ? '' : `<section class="card"><h2>웹하드인덱스 순위 흐름 (최근 ${r.history.length}회)</h2>${rankChart(r.history)}
+<p class="small">점수: ${r.scores.map(s => s.toFixed(1)).join(' → ')}</p></section>`);
   const benHtml = ben.length ? `<ul class="blist">${ben.map(b => `<li><span class="kind">${b.kind === 'join' ? '가입' : '이벤트'}</span>`
     + `${benText(b)}${b.conditions ? `<span class="small"> · ${esc(b.conditions)}</span>` : ''}</li>`).join('')}</ul>`
     : '<p class="eq">확인된 혜택 정보가 없어요. 혜택이 없다는 뜻은 아니에요.</p>';
@@ -271,7 +290,7 @@ function method() {
 <tr><td>웹 순위</td><td>Tranco 목록</td><td>등록 도메인의 웹 트래픽 순위. 작을수록 방문이 많아요.</td></tr>
 <tr><td>웹 순위 상승세</td><td>Tranco 이력</td><td>3주 전 대비 웹 순위 변화율. 급변은 상한을 두어 한 지표가 독차지하지 않게 해요.</td></tr>
 <tr><td>Play 다운로드 구간</td><td>Google Play(한국)</td><td>다운로드 구간 하한값. 앱이 없으면 0으로 계산해요.</td></tr>
-</tbody></table><p class="small">앱 평점·평가 수, 혜택 크기는 점수에 넣지 않아요.</p></section>
+</tbody></table><p class="small">앱 평점·평가 수, 혜택 크기는 점수에 넣지 않아요. 웹 순위 데이터: Tranco (tranco-list.eu).</p></section>
 <section class="card"><h2>계산 순서</h2><ol class="small"><li>지표마다 업체 간 비교가 가능한 값으로 바꿔요.</li>
 <li>지표별 비중을 곱해 더하고, 하루 사이 급격한 출렁임을 줄이도록 직전 점수와 섞어요.</li>
 <li>전체 업체를 다시 줄 세우고 직전 순위와 비교해 ▲▼·NEW를 표시해요.</li>

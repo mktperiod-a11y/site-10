@@ -106,3 +106,4 @@ font:inherit;border-radius:var(--r)}
 .dgrid{grid-template-columns:1fr}.btab td{vertical-align:top}}
 .skip{padding:12px 16px}.vend .nm{display:inline-block;padding:2px 0;min-height:24px}
 .board .first{margin:0;font-size:14px;color:#e8eef3}
+.wchart{width:100%;height:auto}.wchart polyline{fill:none;stroke:var(--up);stroke-width:2}.wchart text{font-size:11px;fill:var(--muted)}
