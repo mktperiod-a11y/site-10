@@ -120,7 +120,9 @@ function webChart(v) {
   if (ds.length < 2) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
   const W = 600, H = 170, P = 6, B = 22;
   const ranks = ds.map(d => h[d]), best = Math.min(...ranks), worst = Math.max(...ranks);
-  const lo = Math.log10(best), hi = Math.max(Math.log10(worst), lo + 0.02);
+  // 세로 폭 최소 범위(로그 0.3 ≈ 2배): 작은 변동이 크게 과장되지 않게 가운데에 둔다.
+  const mid0 = (Math.log10(best) + Math.log10(worst)) / 2, half = Math.max((Math.log10(worst) - Math.log10(best)) / 2, 0.15);
+  const lo = mid0 - half, hi = mid0 + half;
   const x = i => P + i * (W - 2 * P) / (ds.length - 1), y = r => 12 + (Math.log10(r) - lo) * (H - B - 24) / (hi - lo);
   const line = ranks.map((r, i) => `${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(' ');
   const area = `${x(0).toFixed(1)},${H - B} ${line} ${x(ds.length - 1).toFixed(1)},${H - B}`;
@@ -147,7 +149,7 @@ function webSpark(v, W = 72, H = 22) {
   const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-14);
   if (ds.length < 2) return '<span class="eq">기록 쌓는 중</span>';
   const ys = ds.map(d => -Math.log10(h[d])), mx = Math.max(...ys), mn = Math.min(...ys);
-  const span = Math.max(mx - mn, 0.05), mid = (mx + mn) / 2;
+  const span = Math.max(mx - mn, 0.2), mid = (mx + mn) / 2; // 작은 변동 과장 방지
   const pts = ys.map((y, i) => `${(i * W / (ds.length - 1)).toFixed(1)},${(H / 2 - (y - mid) * (H - 4) / span).toFixed(1)}`);
   const c = h[ds.at(-1)] < h[ds[0]] ? 'u' : h[ds.at(-1)] > h[ds[0]] ? 'd' : 'z';
   return `<svg class="spark ${c}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 ${ds.length}일 웹 순위 `
