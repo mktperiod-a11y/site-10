@@ -17,7 +17,8 @@ const TF = {
 /** 입력 raw: {id: {metric: {status:'ok'|'absent'|'failed', value}}}, prev: 직전 상태 또는 null */
 export function compute({ ids, raw, prev, recipe }) {
   const notes = [], metrics = Object.keys(recipe.weights);
-  const pending = ids.filter(id => metrics.every(m => !['ok', 'absent'].includes(raw[id]?.[m]?.status)
+  // 실제 관측값(ok)도, 이어 쓸 직전 값도 하나 없는 후보는 대기(absent만으로는 비교할 수 없음)
+  const pending = ids.filter(id => metrics.every(m => raw[id]?.[m]?.status !== 'ok'
     && !Number.isFinite(prev?.rawValues?.[id]?.[m])));
   const live = ids.filter(id => !pending.includes(id));
   const rawValues = {}, items = {};

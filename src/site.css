@@ -253,3 +253,4 @@ background:var(--surface);padding:0 4px}
 .top .rk span{font-size:17px;font-weight:800;color:var(--ink)}
 .rk span{font-weight:600}
 @media (max-width:760px){.top .sc{font-size:20px}.top .rk span{font-size:17px}.top td{padding-top:12px;padding-bottom:12px}}
+.mov a{display:inline-block;min-width:24px;min-height:24px}
