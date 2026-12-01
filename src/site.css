@@ -150,3 +150,17 @@ background:var(--ink);color:var(--surface);font-weight:700;font-size:13px;text-d
 .visit:hover{background:#000}
 .visit.m-only{display:none}
 @media (max-width:760px){.visit.m-only{display:inline-flex;min-height:36px;margin-top:6px;padding:0 12px;font-size:12px}}
+/* 위계 정리: 점수가 주인공, 반복 요소는 낮게 */
+.board{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.board h2{color:var(--muted)}.board .first{color:var(--ink)}
+.board .u{color:var(--up)}.board .d{color:var(--down)}.mov a{color:var(--ink)}.mov small{color:var(--muted)}
+.visit{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:36px;font-weight:600}
+.visit:hover{background:var(--head)}
+.bchip{background:var(--head);color:var(--ink);font-weight:600}
+.sc{font-size:20px}.sc small{font-size:12px}
+.top .sc{font-size:28px}
+.top td{padding-top:22px;padding-bottom:22px}
+.top .rk span{width:auto;height:auto;background:none;color:var(--ink);font-size:30px;font-weight:800}
+.rk{font-size:17px;color:var(--muted)}
+.top .bchip{background:var(--ad-bg);color:var(--ad)}
+@media (max-width:760px){.top .sc{font-size:24px}.top .rk span{font-size:24px}}
