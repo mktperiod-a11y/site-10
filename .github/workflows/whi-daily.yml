@@ -17,57 +17,61 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
+  data:
+    # 수집·계산·기록. 배포 환경과 분리해 배포가 막혀도 기록은 쌓인다.
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
-
       - name: 지표 수집
-        if: github.event_name != 'push'
         run: node scripts/collect.mjs
-
       - name: 순위 계산
         id: rank
-        if: github.event_name != 'push'
         continue-on-error: true
         env:
           RANK_RECIPE: ${{ secrets.WHI_RANK_RECIPE }}
         run: node scripts/rank/run.mjs
-
       - name: 수집·계산 기록 저장
-        if: github.event_name != 'push'
         run: |
           git config user.name "site-bot"
           git config user.email "site-bot@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "데이터 갱신 $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
-
       - name: 계산 실패 시 중단 (마지막 정상 배포 유지)
         if: steps.rank.outcome == 'failure'
         run: |
           echo "::error::순위 계산에 실패했어요. 기록은 저장했고, 배포는 하지 않습니다."
           exit 1
 
+  deploy:
+    needs: data
+    if: always() && (needs.data.result == 'success' || needs.data.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
       - name: 테스트
         run: npm test
-
       - name: 빌드
         run: node scripts/build.mjs
-
       - name: 배포 전 검사
         run: |
           npm i --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
           node scripts/check.mjs
-
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
