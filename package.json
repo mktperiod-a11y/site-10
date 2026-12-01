@@ -1,18 +1,8 @@
 {
   "name": "webhardindex",
-  "version": "1.0.0",
   "scripts": {
     "test": "node --test tests/engine.test.mjs"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/mktperiod-a11y/site-10.git"
-  },
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/mktperiod-a11y/site-10/issues"
-  },
-  "homepage": "https://github.com/mktperiod-a11y/site-10#readme",
   "dependencies": {
     "sharp": "^0.33.5"
   },
