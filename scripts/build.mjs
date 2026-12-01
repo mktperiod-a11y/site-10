@@ -153,6 +153,10 @@ function board(rows) {
       + '<p class="first">첫 집계예요. 다음 갱신부터 전일 대비 등락을 보여 드려요.</p></div></section>';
   }
   const up = rows.filter(r => sd(r) > 0).length, dn = rows.filter(r => sd(r) < 0).length;
+  if (!up && !dn) {
+    return '<section class="board" aria-label="오늘의 등락"><div class="m0"><h2>전일 대비 점수</h2>'
+      + '<p class="first">직전 갱신과 비교해 점수가 바뀐 업체가 없어요.</p></div></section>';
+  }
   const byW = rows.filter(r => webPct(r)).sort((a, b) => webPct(b) - webPct(a));
   const li = r => `<li><a href="v/${r.id}.html">${esc(byId(r.id).name)}</a><span class="${webPct(r) > 0 ? 'u' : 'd'}">`
     + `${webPct(r) > 0 ? '▲' : '▼'}${Math.abs(webPct(r)).toFixed(1)}% `
