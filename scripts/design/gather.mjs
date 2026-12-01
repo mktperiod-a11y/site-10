@@ -12,7 +12,8 @@ for (const v of V) {
     o.dl = m ? +m[2] : 'failed'; o.playCount = c ? +c[1] : 'failed'; } else { o.dl = o.playCount = 'absent'; }
   if (v.ios) { const j = await (await fetch(`https://itunes.apple.com/lookup?id=${v.ios}&country=kr`)).json();
     o.iosCount = j.results?.[0]?.userRatingCount ?? 'failed'; } else o.iosCount = 'absent';
-  let ok = 0; for (let i=0;i<3;i++){ try{ const r = await fetch(v.url,{headers:UA,signal:AbortSignal.timeout(10000)}); if(r.ok) ok++; }catch{} await sl(1000); }
+  let ok = 0; for (let i=0;i<3;i++){ try{ const r = await fetch(v.url,{headers:UA,signal:AbortSignal.timeout(10000)});
+    if(r.ok) ok++; }catch{} await sl(1000); }
   o.reach = ok/3;
 }
 fs.writeFileSync(process.argv[2], JSON.stringify(out));

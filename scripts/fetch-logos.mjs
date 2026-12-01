@@ -20,7 +20,8 @@ for (const v of V) {
   if (src) { const b = await buf(src); const m = await sharp(b).metadata(); const s = Math.min(192, m.width);
     await sharp(b).resize(s,s).webp({quality:90}).toFile(`assets/icons/${v.id}.webp`); r.icon = `${m.width}x${m.height}→${s}`; }
   if (LOGO[v.id]) { try { const b = await buf(LOGO[v.id]); const m = await sharp(b).metadata();
-    await sharp(b).webp({quality:92,lossless:true}).toFile(`assets/logos/${v.id}.webp`); r.logo = `${m.width}x${m.height}`; } catch(e){ r.logo='failed'; } }
+    await sharp(b).webp({quality:92,lossless:true}).toFile(`assets/logos/${v.id}.webp`); r.logo = `${m.width}x${m.height}`;
+      } catch(e){ r.logo='failed'; } }
   await sleep(1000);
 }
 console.table(report);

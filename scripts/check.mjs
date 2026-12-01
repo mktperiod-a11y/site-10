@@ -30,7 +30,8 @@ for (const f of all.filter(f => f.endsWith('.html'))) {
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, s) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (f.endsWith('/')) f += 'index.html';
-  fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': types[path.extname(f)] }); s.end(d); });
+  fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end();
+    } s.writeHead(200, { 'content-type': types[path.extname(f)] }); s.end(d); });
 }).listen(0);
 const port = srv.address().port;
 const { chromium } = require('playwright'); const b = await chromium.launch();
@@ -60,5 +61,6 @@ const nojs = await p.evaluate(() => ({ rows: document.querySelectorAll('#rank tb
 if (fs.existsSync('data/results/latest.json') || process.env.RESULTS) { if (!nojs.rows || !nojs.detail) fails.push('JS 끔: 순위표 없음'); }
 if (!nojs.time) fails.push('JS 끔: 상태 줄 없음');
 await b.close(); srv.close();
-console.log(fails.length ? `실패 ${fails.length}\n- ` + fails.join('\n- ') : `통과: html ${html.length}개, 렌더 ${pages.length * 5}회, JS 끔 순위 ${nojs.rows}줄`);
+console.log(fails.length ? `실패 ${fails.length}\n- ` + fails.join('\n- ')
+  : `통과: html ${html.length}개, 렌더 ${pages.length * 5}회, JS 끔 순위 ${nojs.rows}줄`);
 process.exit(fails.length ? 1 : 0);

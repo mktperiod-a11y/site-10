@@ -1,7 +1,8 @@
 // 표 정렬, 혜택 필터, 갱신 후 첫 방문 시 바뀐 칸 강조, 상대 시간. JS가 없어도 내용은 HTML에 있다.
 (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v);
+    } catch (e) { return null; } }
 
   var t = document.getElementById('rank');
   if (t) {

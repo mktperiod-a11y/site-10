@@ -6,7 +6,8 @@ const days = dates.slice(-14), W = {2:14,3:21,4:28};
 const med = a => { const s=a.filter(x=>x!=null).sort((x,y)=>x-y); return s.length? s[s.length>>1] : 0; };
 const pct = vals => { const ok = vals.filter(v=>v!=null); return vals.map(v=> v==null?null: ok.filter(x=>x<v).length/(ok.length-1||1)); };
 const zc = vals => { const ok=vals.filter(v=>v!=null), m=ok.reduce((a,b)=>a+b,0)/ok.length,
-  sd=Math.sqrt(ok.reduce((a,b)=>a+(b-m)**2,0)/ok.length)||1; return vals.map(v=>v==null?null:Math.max(-2.5,Math.min(2.5,(v-m)/sd))/5+0.5); };
+  sd=Math.sqrt(ok.reduce((a,b)=>a+(b-m)**2,0)/ok.length)||1;
+    return vals.map(v=>v==null?null:Math.max(-2.5,Math.min(2.5,(v-m)/sd))/5+0.5); };
 const lg = vals => { const ok=vals.filter(v=>v!=null).map(Math.log1p), lo=Math.min(...ok), hi=Math.max(...ok);
   return vals.map(v=>v==null?null:(Math.log1p(v)-lo)/(hi-lo||1)); };
 const fill = a => { const m = med(a); return a.map(v=>v==null?m:v); };
@@ -41,7 +42,8 @@ export function run(m, drop) {
 }
 function stats(h) { let swaps=0,maxMove=0,boundary=0,still=0;
   for (let d=1; d<h.length; d++){ let moved=0;
-    for (const id of ids){ const a=h[d-1][id],b=h[d][id]; if(b<=10&&a!==b){swaps++;} if(a!==b) moved++; maxMove=Math.max(maxMove,Math.abs(a-b)); }
+    for (const id of ids){ const a=h[d-1][id],b=h[d][id]; if(b<=10&&a!==b){swaps++;} if(a!==b) moved++;
+      maxMove=Math.max(maxMove,Math.abs(a-b)); }
     const t10=x=>new Set(ids.filter(i=>x[i]<=10)); const p=t10(h[d-1]); for(const i of t10(h[d])) if(!p.has(i)) boundary++;
     if(!moved) still++; }
   return {swaps,maxMove,boundary,stillDays:still}; }
