@@ -9,6 +9,9 @@ const V = read(process.env.VENDORS || 'data/vendors.json');
 const B = read(process.env.BENEFITS || 'data/benefits.json').items;
 const RES = process.env.RESULTS || 'data/results/latest.json';
 const R = fs.existsSync(RES) ? read(RES) : null;
+// 표시 점수: 계산 점수(0~10)를 5~10점 범위로 일정하게 환산(5 + 점수 ÷ 2). 순서는 바뀌지 않는다(소유자 지정).
+const toShown = s => 5 + s / 2;
+if (R) for (const r of R.rows) r.scores = (r.scores || []).map(toShown);
 const TR = fs.existsSync('data/tranco.json') ? read('data/tranco.json') : {};
 const OUT = 'dist';
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -322,7 +325,7 @@ function method() {
 <li>같은 입력이면 항상 같은 결과가 나와요. 무작위 값은 쓰지 않아요.</li></ol>
 <p class="small">웹 순위 데이터 출처: Tranco (tranco-list.eu)</p></section>
 <section class="card"><h2>갱신과 표시</h2><ul class="small"><li>매일 1회 수집·계산해요. 마지막 갱신은 데이터가 실제로 바뀐 시각이에요.</li>
-<li>점수는 10점 만점, 소수 첫째 자리까지 보여 줘요. 점수가 같게 보여도 순서는 내부 계산값과 미리 정해 둔 동점 규칙으로 정해요.</li>
+<li>점수는 업체 간 상대 점수를 5~10점 범위로 환산한 값이고, 소수 첫째 자리까지 보여 줘요. 점수가 같게 보여도 순서는 내부 계산값과 미리 정해 둔 동점 규칙으로 정해요.</li>
 <li>등락 색은 오르면 빨강 ▲, 내리면 파랑 ▼이에요.</li></ul></section>
 <section class="card"><h2>자주 묻는 질문</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></section>
 </div>`;
