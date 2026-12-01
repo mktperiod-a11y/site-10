@@ -69,7 +69,8 @@ const brand = (v, href, pre = '') => hasLogo(v)
   : `<span class="vin">${icon(v, pre)}<a class="nm" href="${href}">${esc(v.name)}</a></span>`;
 const visible = id => (B[id] || [])
   .filter(b => b.status !== 'ended' && !(b.expiresAt && b.expiresAt < todayKst()));
-const benText = b => esc(b.text);
+// display는 원문 단위를 풀어 쓴 표기(예: B → 보너스포인트). 원문 text는 그대로 보존한다.
+const benText = b => esc(b.display || b.text);
 const cls = x => (x > 0 ? 'up' : x < 0 ? 'dn' : 'eq');
 const signed = (x, d) => (x > 0 ? '▲' : x < 0 ? '▼' : '') + Math.abs(x).toFixed(d);
 const pct = x => {
@@ -117,17 +118,26 @@ function rankChart(h) {
 function webChart(v) {
   const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-90);
   if (ds.length < 2) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
-  const W = 560, H = 120, ys = ds.map(d => Math.log10(h[d]));
-  const lo = Math.min(...ys), hi = Math.max(...ys), span = Math.max(hi - lo, 0.05);
-  const x = i => 40 + i * (W - 52) / (ds.length - 1), y = l => 10 + (l - lo) * (H - 30) / span;
-  const pts = ys.map((l, i) => `${x(i).toFixed(1)},${y(l).toFixed(1)}`).join(' ');
-  const best = Math.min(...ds.map(d => h[d])), worst = Math.max(...ds.map(d => h[d]));
-  return `<svg class="wchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ds[0]}부터 ${ds.at(-1)}까지 웹 순위 `
-    + `${h[ds[0]].toLocaleString()}위에서 ${h[ds.at(-1)].toLocaleString()}위, 최고 ${best.toLocaleString()}위">`
-    + `<text x="2" y="${y(lo) + 4}">#${best.toLocaleString()}</text><text x="2" y="${y(lo + span) + 4}">#${worst.toLocaleString()}</text>`
-    + `<polyline points="${pts}"/><text x="40" y="${H - 2}">${ds[0].slice(5)}</text>`
-    + `<text x="${W - 12}" y="${H - 2}" text-anchor="end">${ds.at(-1).slice(5)}</text></svg>`
-    + `<p class="small">${ds.length}일 실측 · 출처 Tranco 공개 목록 · 숫자가 작을수록 방문이 많아요</p>`;
+  const W = 600, H = 190, L = 70, Rm = 16, T = 16, B = 30;
+  const ranks = ds.map(d => h[d]), best = Math.min(...ranks), worst = Math.max(...ranks);
+  const lo = Math.log10(best), hi = Math.max(Math.log10(worst), lo + 0.02);
+  const x = i => L + i * (W - L - Rm) / (ds.length - 1), y = r => T + (Math.log10(r) - lo) * (H - T - B) / (hi - lo);
+  const pts = ranks.map((r, i) => `${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(' ');
+  const mid = Math.round(10 ** ((lo + hi) / 2));
+  const grid = [best, mid, worst].map(r => `<line x1="${L}" x2="${W - Rm}" y1="${y(r).toFixed(1)}" y2="${y(r).toFixed(1)}"/>`
+    + `<text class="yl" x="${L - 8}" y="${(y(r) + 4).toFixed(1)}" text-anchor="end">${r.toLocaleString()}위</text>`).join('');
+  const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  const xl = [0, Math.floor((ds.length - 1) / 2), ds.length - 1].map((i, k) => `<text class="xl" x="${x(i).toFixed(1)}" y="${H - 8}" `
+    + `text-anchor="${['start', 'middle', 'end'][k]}">${md(ds[i])}</text>`).join('');
+  const last = ranks.at(-1), first = ranks[0], up = last < first;
+  return `<svg class="wchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${md(ds[0])}부터 ${md(ds.at(-1))}까지 웹 순위 `
+    + `${first.toLocaleString()}위에서 ${last.toLocaleString()}위, 최고 ${best.toLocaleString()}위">`
+    + `<g class="grid">${grid}</g>${xl}<polyline points="${pts}"/>`
+    + `<circle cx="${x(ds.length - 1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4"/></svg>`
+    + `<p class="wsum">90일 전 ${first.toLocaleString()}위 → 지금 <b>${last.toLocaleString()}위</b> `
+    + `<span class="c-${up ? 'up' : last > first ? 'dn' : 'eq'}">${up ? '▲' : last > first ? '▼' : ''}`
+    + `${first === last ? '변동 없음' : Math.abs(first - last).toLocaleString() + '계단'}</span></p>`
+    + '<p class="small">위로 갈수록 방문이 많아요 · 출처 Tranco 공개 목록</p>';
 }
 
 // 점수 기록이 7회 미만이면 최근 14일 웹 순위 실측(Tranco)으로 흐름을 보여 준다. 위로 갈수록 상위.

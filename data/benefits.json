@@ -10,7 +10,8 @@
     "verifiedAt": "2026-12-01",
     "expiresAt": null,
     "conditions": null,
-    "sourceUrl": "https://new.ondisk.co.kr/event"
+    "sourceUrl": "https://new.ondisk.co.kr/event",
+    "display": "가입 1,000 보너스포인트"
    },
    {
     "kind": "event",

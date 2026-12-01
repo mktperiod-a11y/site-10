@@ -178,3 +178,9 @@ padding:14px;border:1px solid var(--line);border-radius:8px;text-decoration:none
 .ologo{display:flex;align-items:center;height:40px}.ologo img{max-width:136px}
 .orank{color:var(--muted);font-weight:700;margin-right:2px}
 .card .orow a{color:var(--ink)}
+/* 웹 순위 90일 차트 가독성 */
+.wchart .grid line{stroke:var(--line);stroke-width:1}
+.wchart .yl,.wchart .xl{font-size:12px;fill:var(--muted)}
+.wchart polyline{stroke:var(--ink);stroke-width:2;fill:none}
+.wchart circle{fill:var(--key);stroke:var(--ink);stroke-width:1.5}
+.wsum{margin:8px 0 2px;font-size:14px}.wsum b{font-size:16px}
