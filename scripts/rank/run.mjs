@@ -59,6 +59,31 @@ for (const v of V) {
 }
 
 const out = compute({ ids, raw, prev, recipe });
+
+// 첫 집계 이전 13일을 1회만 다시 계산해 흐름을 채운다(실측 웹 순위 + 다운로드는 현재 값으로 채움).
+// 기록에는 replayed 표시를 남기고, 화면에서 재계산 구간임을 알린다.
+if (!history.some(h => h.replayed)) {
+  const firstAt = (history.find(h => h.status === 'ok')?.at || now).slice(0, 10);
+  const days = [...Array(13)].map((_, k) => new Date(Date.parse(firstAt) - (13 - k) * DAY).toISOString().slice(0, 10));
+  let rp = null; const replay = [];
+  for (const d of days) {
+    const rr = {};
+    for (const v of V) {
+      const h = tranco[v.domain] || {}, cur = h[d];
+      const past = new Date(Date.parse(d) - recipe.windowWeeks * 7 * DAY).toISOString().slice(0, 10);
+      const pr = cur && Object.keys(h).some(x => x <= past) ? rankAt(h, past) : null;
+      rr[v.id] = { web: cur ? { status: 'ok', value: -Math.log(cur) } : { status: 'failed' },
+        trend: pr ? { status: 'ok', value: Math.log(pr / cur) } : { status: 'failed' }, dl: raw[v.id].dl };
+    }
+    const o2 = compute({ ids, raw: rr, prev: rp, recipe: { ...recipe, priority: recipe.priority } });
+    rp = o2.state;
+    replay.push({ at: `${d}T00:17:00.000Z`, status: 'ok', replayed: true,
+      ranks: Object.fromEntries(o2.rows.map(r => [r.id, r.rank])),
+      scores: Object.fromEntries(o2.rows.map(r => [r.id, +(r.score / 10).toFixed(3)])) });
+  }
+  history.unshift(...replay);
+  console.log(`첫 집계 이전 ${replay.length}일 재계산 추가`);
+}
 const score10 = s => +(s / 10).toFixed(3);
 const sig = rows => JSON.stringify(rows.map(r => [r.id, r.rank, score10(r.score), r.ad]));
 const changed = !lastResult || sig(out.rows) !== lastResult.sig;
@@ -78,7 +103,8 @@ const next = new Date(now);
 next.setUTCHours(0, 17, 0, 0);
 if (next <= new Date(now)) next.setUTCDate(next.getUTCDate() + 1);
 const result = { updatedAt: changed ? now : lastResult.updatedAt, checkedAt: now, nextAt: next.toISOString(),
-  sig: sig(out.rows), pending: out.pending, rows };
+  sig: sig(out.rows), pending: out.pending, rows,
+  replayedUntil: history.filter(h => h.replayed).at(-1)?.at.slice(0, 10) ?? null };
 
 fs.mkdirSync('data/results', { recursive: true });
 writeJson('data/state.json', out.state);

@@ -211,6 +211,9 @@ function board(rows) {
 </section>`;
 }
 const webNote = '<p class="note">점수 기록이 1주일치 쌓이기 전까지 흐름 칸은 실측 웹 순위(Tranco)로 보여 드려요.</p>';
+const replayNote = () => (R?.replayedUntil
+  ? `<p class="note">${+R.replayedUntil.slice(5, 7)}/${+R.replayedUntil.slice(8, 10)}까지의 흐름은 첫 집계 전이라 `
+    + '과거 웹 순위와 현재 다운로드 구간으로 다시 계산한 값이에요.</p>' : '');
 function home() {
   const month = ym(R ? kst(R.updatedAt) : todayKst());
   const rows = R?.rows || [];
@@ -243,7 +246,7 @@ function home() {
     itemListElement: rows.map(r => ({ '@type': 'ListItem', position: r.rank, name: byId(r.id).name, url: `v/${r.id}.html` })) };
   const body = `<div class="wrap">${statusLine()}<h1>${month} 웹하드 순위</h1>
 ${R ? board(rows) : ''}<p class="lede">웹하드 ${rows.length || V.length}곳을 공개 지표로 매일 비교해요.
-<a href="method.html">계산 기준 보기</a></p>${table}${useWeb() && R ? webNote : ''}
+<a href="method.html">계산 기준 보기</a></p>${table}${useWeb() && R ? webNote : replayNote()}
 ${rows.some(r => r.ad) ? adNote : ''}</div>`;
   write('index.html', page({ title: `${month} 웹하드 순위 · 추천 비교 | 웹하드인덱스`, ld, body,
     desc: `${month} 웹하드 순위를 웹 트래픽과 앱 다운로드 지표로 매일 비교해요. `
@@ -271,7 +274,7 @@ ${r?.ad ? '<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의
 <div class="hben"><h2>가입 혜택·이벤트</h2>${benHtml}</div></section>`;
   const enough = r && r.history.length >= SCORE_MIN;
   const trend = `<div class="dgrid${enough ? '' : ' one'}"><section class="card"><h2>웹 순위 흐름 (최근 90일 실측)</h2>${webChart(v)}</section>`
-    + (enough ? `<section class="card"><h2>웹하드인덱스 순위 흐름 (최근 ${r.history.length}회)</h2>${rankChart(r.history)}</section>` : '')
+    + (enough ? `<section class="card"><h2>웹하드인덱스 순위 흐름 (최근 ${r.history.length}회)</h2>${rankChart(r.history)}${replayNote()}</section>` : '')
     + '</div>';
   const others = (R?.rows || []).filter(x => x.id !== v.id).map(x => { const o = byId(x.id);
     const mark = hasLogo(o)
