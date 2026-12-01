@@ -22,6 +22,12 @@
         rows.forEach(function (r) { tb.appendChild(r); });
       });
     });
+    // 줄의 링크·버튼 밖을 누르면 상세 페이지로 이동(키보드는 업체 로고 링크로 이동 가능)
+    tb.addEventListener('click', function (e) {
+      if (e.target.closest('a,button')) return;
+      var tr = e.target.closest('tr[data-href]');
+      if (tr) location.href = tr.getAttribute('data-href');
+    });
     var time = document.querySelector('time[data-rel]');
     if (time) {
       var stamp = time.getAttribute('datetime');
