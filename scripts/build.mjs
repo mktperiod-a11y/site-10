@@ -61,7 +61,7 @@ const move = m => {
   if (m < 0) return `<span class="dn">▼${-m}<span class="sr">칸 하락</span></span>`;
   return '<span class="eq">–<span class="sr">변동 없음</span></span>';
 };
-const sd = r => (r.scores?.length > 1 ? +(r.scores.at(-1) - r.scores.at(-2)).toFixed(2) : 0);
+const sd = r => (r.scores?.length > 1 ? +(r.scores.at(-1).toFixed(1) - r.scores.at(-2).toFixed(1)).toFixed(1) : 0);
 const webPct = r => (r.web && r.webPrev ? (r.webPrev - r.web) / r.webPrev * 100 : 0);
 const webStep = r => {
   if (!r.web || !r.webPrev || r.web === r.webPrev) return '<span class="wd c-eq">–</span>';
@@ -69,23 +69,15 @@ const webStep = r => {
   return `<span class="wd c-${up ? 'up' : 'dn'}">${up ? '▲' : '▼'}${Math.abs(r.webPrev - r.web).toLocaleString()}</span>`;
 };
 const webTxt = r => (r.web ? `#${r.web.toLocaleString()}` : '–');
-// 기본 소수 첫째. 이웃과 같아 보이면 둘째 자리까지만 늘린다. 값을 바꾸지 않는다.
-function shownScores(rows) {
-  const at = d => rows.map(r => r.scores.at(-1).toFixed(d));
-  let shown = at(1);
-  for (const d of [2]) {
-    const finer = at(d);
-    shown = shown.map((s, i) => (s === shown[i - 1] || s === shown[i + 1] ? finer[i] : s));
-  }
-  return shown;
-}
+// 점수는 항상 소수 첫째 자리까지만 보여 준다(소유자 지정).
+function shownScores(rows) { return rows.map(r => r.scores.at(-1).toFixed(1)); }
 function spark(s, W = 72, H = 22) {
   if (!s || s.length < 2) return '<span class="eq">기록 쌓는 중</span>';
   const mx = Math.max(...s), mn = Math.min(...s), span = Math.max(mx - mn, 0.5), mid = (mx + mn) / 2;
   const pts = s.map((v, i) => `${(i * W / (s.length - 1)).toFixed(1)},${(H / 2 - (v - mid) * (H - 4) / span).toFixed(1)}`);
   const dir = s.at(-1) - s[0], c = dir > 0.005 ? 'u' : dir < -0.005 ? 'd' : 'z';
   return `<svg class="spark ${c}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" `
-    + `aria-label="최근 ${s.length}회 점수 ${s[0]}점에서 ${s.at(-1)}점"><polyline points="${pts.join(' ')}"/></svg>`;
+    + `aria-label="최근 ${s.length}회 점수 ${s[0].toFixed(1)}점에서 ${s.at(-1).toFixed(1)}점"><polyline points="${pts.join(' ')}"/></svg>`;
 }
 // 상세용 큰 추이: 순위(계단) + 점수 표
 function rankChart(h) {
@@ -164,7 +156,7 @@ function home() {
       + `${r.ad ? ' <span class="ad">광고·제휴</span>' : ''}
 <div class="sub">웹 ${webTxt(r)} · 앱 ${esc(r.dl ?? '없음')}</div></div></div></td>
 <td class="num sc fl-${cls(sd(r))}">${shown[i]}<small>/10</small><span class="chg c-${cls(sd(r))}">`
-      + `${sd(r) ? signed(sd(r), 2) : '0.00'}</span></td>
+      + `${sd(r) ? signed(sd(r), 1) : '0.0'}</span></td>
 <td class="num c-web fl-${cls(webPct(r))}">${webTxt(r)}${webStep(r)}</td>
 <td class="num c-tr">${r.trendPct == null ? '–' : pct(r.trendPct)}</td>
 <td class="num c-dl">${esc(dl)}</td><td class="c-sp">${spark(r.scores)}</td>
@@ -197,14 +189,14 @@ function detail(v) {
   const head = `<div class="dhead">${icon(v, '../', 56)}<div><p class="crumb"><a href="../">순위</a> › ${esc(v.name)}</p>
 <h1>${esc(v.name)} ${r ? `<span class="drk">${r.rank}위</span>` : ''}</h1>${logo}</div></div>`;
   const kpi = !r ? '<p class="eq">아직 순위가 계산되지 않았어요.</p>' : `<dl class="kpis">
-<div><dt>종합 점수</dt><dd><b>${SHOWN[r.id]}</b>/10 <span class="c-${cls(sd(r))}">${signed(sd(r), 2) || '0.00'}</span></dd></div>
+<div><dt>종합 점수</dt><dd><b>${SHOWN[r.id]}</b>/10 <span class="c-${cls(sd(r))}">${signed(sd(r), 1) || '0.0'}</span></dd></div>
 <div><dt>순위 변동</dt><dd>${move(r.move)}</dd></div>
 <div><dt>웹 순위 (Tranco)</dt><dd>${webTxt(r)} ${webStep(r)}</dd></div>
 <div><dt>3주 상승세</dt><dd>${r.trendPct == null ? '–' : pct(r.trendPct)}</dd></div>
 <div><dt>Play 다운로드</dt><dd>${esc(r.dl ?? '앱 없음')}</dd></div></dl>
 ${r.ad ? `<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 오늘 순위에는 운영 기준이 일부 더해졌어요. 참고 순위로 봐 주세요.</p>` : ''}`;
   const trend = !r ? '' : `<section class="card"><h2>최근 ${r.history.length}회 순위 흐름</h2>${rankChart(r.history)}
-<p class="small">점수: ${r.scores.map(s => s.toFixed(2)).join(' → ')}</p></section>`;
+<p class="small">점수: ${r.scores.map(s => s.toFixed(1)).join(' → ')}</p></section>`;
   const benHtml = ben.length ? `<ul class="blist">${ben.map(b => `<li><span class="kind">${b.kind === 'join' ? '가입' : '이벤트'}</span>`
     + `${benText(b)}${b.conditions ? `<span class="small"> · ${esc(b.conditions)}</span>` : ''}</li>`).join('')}</ul>`
     : '<p class="eq">확인된 혜택 정보가 없어요. 혜택이 없다는 뜻은 아니에요.</p>';
@@ -285,7 +277,7 @@ function method() {
 <li>전체 업체를 다시 줄 세우고 직전 순위와 비교해 ▲▼·NEW를 표시해요.</li>
 <li>같은 입력이면 항상 같은 결과가 나와요. 무작위 값은 쓰지 않아요.</li></ol></section>
 <section class="card"><h2>갱신과 표시</h2><ul class="small"><li>매일 1회 수집·계산해요. 마지막 갱신은 데이터가 실제로 바뀐 시각이에요.</li>
-<li>점수는 10점 만점, 소수 첫째 자리까지 보여 줘요. 이웃한 업체와 같은 값으로 보일 때만 둘째 자리까지 보여 줘요. 그래도 같으면 미리 정해 둔 동점 규칙으로 순서를 정해요.</li>
+<li>점수는 10점 만점, 소수 첫째 자리까지 보여 줘요. 점수가 같게 보여도 순서는 내부 계산값과 미리 정해 둔 동점 규칙으로 정해요.</li>
 <li>등락 색은 오르면 빨강 ▲, 내리면 파랑 ▼이에요.</li></ul></section>
 <section class="card"><h2>자주 묻는 질문</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></section>
 </div>`;
