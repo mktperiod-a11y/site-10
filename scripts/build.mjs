@@ -49,7 +49,8 @@ for (const v of V) {
 }
 const logoCss = Object.entries(LOGO)
   .map(([id, s]) => `.vend .lg-${id},.orow .lg-${id},.hid .lg-${id}{width:${s.w}px;height:${s.h}px}`).join('\n');
-const CSS = asset('site.css', Buffer.concat([fs.readFileSync('src/site.css'), Buffer.from('\n' + logoCss + '\n')]));
+const barCss = [...Array(101).keys()].map(k => `.bh${k}{height:${k}%}.savg.bh${k}{bottom:${k}%;height:auto}`).join('');
+const CSS = asset('site.css', Buffer.concat([fs.readFileSync('src/site.css'), Buffer.from('\n' + logoCss + '\n' + barCss + '\n')]));
 const APP = asset('app.js', fs.readFileSync('src/app.js'));
 const GO = asset('go.js', fs.readFileSync('src/go.js'));
 for (const v of V) {
@@ -116,29 +117,36 @@ function rankChart(h) {
 }
 
 // 웹 순위 실측 흐름(Tranco, 최근 90일). 순위는 로그 척도, 위쪽이 상위.
+// 직선 꺾은선: 주별 점을 곧게 잇고 이번 주 점만 강조
+function lineSvg(ps, avg, what = '주간 평균 웹 순위', unit = '위') {
+  const W = 600, H = 150, n = ps.length, x = i => 12 + i * (W - 24) / (n - 1), y = p => H - 6 - (H - 12) * p / 100;
+  const pts = ps.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ');
+  const dots = ps.map((p, i) => `<circle class="${i === n - 1 ? 'now' : ''}" cx="${x(i).toFixed(1)}" `
+    + `cy="${y(p).toFixed(1)}" r="${i === n - 1 ? 6 : 4}"/>`).join('');
+  return `<svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" `
+    + `aria-label="최근 ${n}회 ${what} ${avg.map(r => r.toLocaleString()).join(', ')}${unit}">`
+    + [0.25, 0.5, 0.75].map(t => `<line x1="0" x2="${W}" y1="${H * t}" y2="${H * t}"/>`).join('')
+    + `<polyline points="${pts}"/>${dots}</svg>`;
+}
+// 주간 평균 웹 순위(최근 8주). 순위는 로그 척도, 세로 폭 최소 범위로 작은 변화가 과장되지 않게 한다.
 function webChart(v) {
-  const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-90);
-  if (ds.length < 2) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
-  const W = 600, H = 150, P = 4, B = 4;
-  const ranks = ds.map(d => h[d]), best = Math.min(...ranks), worst = Math.max(...ranks);
-  // 세로 폭 최소 범위(로그 0.3 ≈ 2배): 작은 변동이 크게 과장되지 않게 가운데에 둔다.
-  const mid0 = (Math.log10(best) + Math.log10(worst)) / 2, half = Math.max((Math.log10(worst) - Math.log10(best)) / 2, 0.15);
-  const lo = mid0 - half, hi = mid0 + half;
-  const x = i => P + i * (W - 2 * P) / (ds.length - 1), y = r => 12 + (Math.log10(r) - lo) * (H - B - 24) / (hi - lo);
-  const line = ranks.map((r, i) => `${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(' ');
-  const area = `${x(0).toFixed(1)},${H - B} ${line} ${x(ds.length - 1).toFixed(1)},${H - B}`;
+  const h = TR[v.domain] || {}, ds = Object.keys(h).sort().slice(-56);
+  if (ds.length < 14) return '<p class="eq">웹 순위 기록이 아직 부족해요.</p>';
+  const weeks = [];
+  for (let i = ds.length; i > 0; i -= 7) weeks.unshift(ds.slice(Math.max(0, i - 7), i));
+  const avg = weeks.map(w => Math.round(w.reduce((a, d) => a + h[d], 0) / w.length));
+  const ls = avg.map(r => -Math.log10(r)), mx = Math.max(...ls), mn = Math.min(...ls);
+  const mid = (mx + mn) / 2, half = Math.max((mx - mn) / 2, 0.15);
+  const pct = l => Math.round(20 + 75 * (l - (mid - half)) / (2 * half));
+  const n = avg.length, now = avg.at(-1), diff = avg[0] - now;
+  const chg = diff > 0 ? `<span class="wchg up">▲ ${diff.toLocaleString()}계단 <em>${n}주 전보다</em></span>`
+    : diff < 0 ? `<span class="wchg dn">▼ ${(-diff).toLocaleString()}계단 <em>${n}주 전보다</em></span>`
+      : `<span class="wchg eq">${n}주 전과 같아요</span>`;
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
-  const xh = [0, Math.floor((ds.length - 1) / 2), ds.length - 1].map(i => `<span>${md(ds[i])}</span>`).join('');
-  const first = ranks[0], last = ranks.at(-1), diff = first - last;
-  const chg = diff > 0 ? `<span class="wchg up">▲ ${diff.toLocaleString()}계단</span>`
-    : diff < 0 ? `<span class="wchg dn">▼ ${(-diff).toLocaleString()}계단</span>` : '<span class="wchg eq">변동 없음</span>';
-  const data = ds.map((d, i) => `${md(d)}:${ranks[i]}`).join(',');
-  return `<div class="whead"><div><span class="wnow">${last.toLocaleString()}<small>위</small></span> ${chg}</div>`
-    + `<span class="small">90일 전 ${first.toLocaleString()}위 · 최고 ${best.toLocaleString()}위</span></div>`
-    + `<div class="wbox"><svg class="wchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" data-pts="${data}" `
-    + `data-w="${W}" data-p="${P}" role="img" aria-label="최근 ${ds.length}일 웹 순위 ${first.toLocaleString()}위에서 `
-    + `${last.toLocaleString()}위, 최고 ${best.toLocaleString()}위"><polygon class="warea" points="${area}"/>`
-    + `<polyline points="${line}"/></svg><div class="wx">${xh}</div><div class="wtip" hidden></div></div>`
+  return `<div class="chead"><p class="clabel">웹 방문 순위 · 이번 주 평균 (최근 ${n}주)</p>`
+    + `<div class="cbig">${now.toLocaleString()}<small>위</small></div>${chg}</div>`
+    + lineSvg(avg.map(r => pct(-Math.log10(r))), avg)
+    + `<div class="wx"><span>${md(weeks[0][0])}</span><span class="xnow">이번 주</span></div>`
     + '<p class="small">위로 갈수록 방문이 많아요 · 출처 Tranco 공개 목록</p>';
 }
 
@@ -158,6 +166,18 @@ const useWeb = () => (R?.rows || []).some(r => (r.scores?.length || 0) < SCORE_M
 
 const METRIC_NOTE = '<p>웹 순위: Tranco 목록의 등록 도메인 순위로, 숫자가 작을수록 방문이 많아요. '
   + 'Play 다운로드: Google Play 한국 기준 다운로드 구간의 하한값이에요. <a href="../method.html">계산 기준</a></p>';
+// 최근 2주 점수 막대: 막대 높이는 5~10점 표시 척도 그대로(작은 차이를 늘리지 않음), 마지막 막대 강조
+function scoreBars(r) {
+  const s = r.scores.slice(-14), n = s.length, now = s.at(-1), diff = +(now.toFixed(1) - s[0].toFixed(1)).toFixed(1);
+  const pct = v => Math.max(4, (v - 5) / 5 * 100);
+  const chg = diff > 0 ? `<span class="wchg up">▲ ${diff.toFixed(1)}점 <em>2주 전보다</em></span>`
+    : diff < 0 ? `<span class="wchg dn">▼ ${(-diff).toFixed(1)}점 <em>2주 전보다</em></span>` : '<span class="wchg eq">2주 전과 같아요</span>';
+  return `<div class="chead"><p class="clabel">웹하드인덱스 점수 · 최근 ${n}회</p>`
+    + `<div class="cbig">${now.toFixed(1)}<small>/10</small></div>${chg}</div>`
+    + lineSvg(s.map(pct), s.map(v => v.toFixed(1)), '점수', '점')
+    + `<div class="wx"><span>${n}회 전</span><span class="xnow">오늘</span></div>`;
+}
+
 function page({ title, desc, body, pre = '', noindex = false, ld = null, script = true, foot = '' }) {
   const csp = "default-src 'self'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; "
     + "object-src 'none'; form-action 'none'; base-uri 'self'";
@@ -275,9 +295,8 @@ ${stats}
 ${r?.ad ? '<p class="adbox"><span class="ad">광고·제휴</span> 이 업체의 오늘 순위에는 운영 기준이 일부 더해졌어요. 참고 순위로 봐 주세요.</p>' : ''}
 <div class="hben"><h2>가입 혜택·이벤트</h2>${benHtml}</div></section>`;
   const enough = r && r.history.length >= SCORE_MIN;
-  const trend = `<div class="dgrid${enough ? '' : ' one'}"><section class="card"><h2>웹 순위 흐름 (최근 90일 실측)</h2>${webChart(v)}</section>`
-    + (enough ? `<section class="card"><h2>웹하드인덱스 순위 흐름 (최근 ${r.history.length}회)</h2>`
-      + `${rankChart(r.history)}${replayNote()}</section>` : '')
+  const trend = `<div class="dgrid${enough ? '' : ' one'}"><section class="card ccard">${webChart(v)}</section>`
+    + (enough ? `<section class="card ccard">${scoreBars(r)}${replayNote()}</section>` : '')
     + '</div>';
   const others = (R?.rows || []).filter(x => x.id !== v.id).map(x => { const o = byId(x.id);
     const mark = hasLogo(o)
