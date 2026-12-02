@@ -946,5 +946,126 @@
    "filestar": 2.4,
    "filecity": 1.896
   }
+ },
+ {
+  "at": "2026-12-02T21:43:02.440Z",
+  "status": "ok",
+  "changed": true,
+  "collected": {
+   "ondisk": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "kdisk": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "filebogo": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "yesfile": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "wedisk": {
+    "web": "2026-12-01",
+    "dl": "absent"
+   },
+   "filenori": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "filekuki": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "filesun": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "filejo": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "filemong": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "tple": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "filemaru": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "ssadafile": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "filecity": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "todisk": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "filestar": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "geniefile": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   },
+   "bigfile": {
+    "web": "2026-12-01",
+    "dl": "ok"
+   }
+  },
+  "notes": [],
+  "pending": [],
+  "ranks": {
+   "ondisk": 1,
+   "filesun": 2,
+   "kdisk": 3,
+   "yesfile": 4,
+   "filejo": 5,
+   "filemong": 6,
+   "tple": 7,
+   "filebogo": 8,
+   "filemaru": 9,
+   "bigfile": 10,
+   "todisk": 11,
+   "filenori": 12,
+   "filekuki": 13,
+   "ssadafile": 14,
+   "wedisk": 15,
+   "geniefile": 16,
+   "filecity": 17,
+   "filestar": 18
+  },
+  "scores": {
+   "ondisk": 8.573,
+   "filesun": 8.117,
+   "kdisk": 6.974,
+   "yesfile": 6.974,
+   "filejo": 6.524,
+   "filemong": 5.796,
+   "tple": 5.447,
+   "filebogo": 5.418,
+   "filemaru": 5.372,
+   "bigfile": 5.202,
+   "todisk": 5.154,
+   "filenori": 5.133,
+   "filekuki": 4.776,
+   "ssadafile": 3.56,
+   "wedisk": 2.945,
+   "geniefile": 2.461,
+   "filecity": 2.322,
+   "filestar": 2.303
+  }
  }
 ]
