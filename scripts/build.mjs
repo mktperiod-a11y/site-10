@@ -21,6 +21,10 @@ fs.mkdirSync(`${OUT}/i`, { recursive: true });
 fs.cpSync('assets/fonts', `${OUT}/f`, { recursive: true });
 // 파비콘·앱 아이콘(사이트 심벌과 같은 그림)
 fs.copyFileSync('assets/brand/mark.svg', `${OUT}/favicon.svg`);
+fs.copyFileSync('assets/brand/og.png', `${OUT}/og.png`);
+// 공유 썸네일 주소는 배포 때 Pages가 알려 주는 주소(BASE_URL)로만 만든다. 없으면 og:image를 넣지 않는다.
+const BASE = (process.env.BASE_URL || '').replace(/\/?$/, '/');
+const HAS_BASE = /^https:\/\//.test(process.env.BASE_URL || '');
 for (const f of ['favicon-16.png', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) {
   fs.copyFileSync(`assets/brand/${f}`, `${OUT}/${f}`);
 }
@@ -191,6 +195,11 @@ function page({ title, desc, body, pre = '', noindex = false, ld = null, script 
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="referrer" content="strict-origin-when-cross-origin">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="웹하드인덱스"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta name="twitter:card" content="summary_large_image">${HAS_BASE ? `
+<meta property="og:image" content="${BASE}og.png"><meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630"><meta property="og:image:alt" content="웹하드인덱스 - 웹하드 순위를 매일 공개 지표로 비교해요">` : ''}
 <link rel="icon" href="${pre}favicon.svg" type="image/svg+xml"><link rel="icon" href="${pre}favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="${pre}apple-touch-icon.png">
 <link rel="stylesheet" href="${pre}${CSS}">${script ? `<script defer src="${pre}${APP}"></script>` : ''}
