@@ -127,15 +127,20 @@ function rankChart(h) {
 
 // 웹 순위 실측 흐름(Tranco, 최근 90일). 순위는 로그 척도, 위쪽이 상위.
 // 직선 꺾은선: 주별 점을 곧게 잇고 이번 주 점만 강조
+let LID = 0;
 function lineSvg(ps, avg, what = '주간 평균 웹 순위', unit = '위') {
-  const W = 600, H = 150, n = ps.length, x = i => 12 + i * (W - 24) / (n - 1), y = p => H - 6 - (H - 12) * p / 100;
+  const W = 600, H = 150, n = ps.length, x = i => 14 + i * (W - 28) / (n - 1), y = p => H - 10 - (H - 24) * p / 100;
   const pts = ps.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ');
-  const dots = ps.map((p, i) => `<circle class="${i === n - 1 ? 'now' : ''}" cx="${x(i).toFixed(1)}" `
-    + `cy="${y(p).toFixed(1)}" r="${i === n - 1 ? 6 : 4}"/>`).join('');
+  const area = `${x(0).toFixed(1)},${H} ${pts} ${x(n - 1).toFixed(1)},${H}`, id = `lg${++LID}`;
+  const dots = ps.slice(0, -1).map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p).toFixed(1)}" r="4"/>`).join('');
+  const lx = x(n - 1).toFixed(1), ly = y(ps.at(-1)).toFixed(1);
   return `<svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" `
     + `aria-label="최근 ${n}회 ${what} ${avg.map(r => r.toLocaleString()).join(', ')}${unit}">`
-    + [0.25, 0.5, 0.75].map(t => `<line x1="0" x2="${W}" y1="${H * t}" y2="${H * t}"/>`).join('')
-    + `<polyline points="${pts}"/>${dots}</svg>`;
+    + `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc21a" stop-opacity=".4"/>`
+    + `<stop offset="1" stop-color="#ffc21a" stop-opacity="0"/></linearGradient></defs>`
+    + [0.33, 0.66].map(t => `<line x1="0" x2="${W}" y1="${H * t}" y2="${H * t}"/>`).join('')
+    + `<polygon class="larea" points="${area}" fill="url(#${id})"/><polyline points="${pts}"/><g class="ldots">${dots}</g>`
+    + `<circle class="lglow" cx="${lx}" cy="${ly}" r="14"/><circle class="lnow" cx="${lx}" cy="${ly}" r="7"/></svg>`;
 }
 // 주간 평균 웹 순위(최근 8주). 순위는 로그 척도, 세로 폭 최소 범위로 작은 변화가 과장되지 않게 한다.
 function webChart(v) {
