@@ -65,14 +65,17 @@ jobs:
       - run: npm ci
       - name: 테스트
         run: npm test
+      - id: pages
+        uses: actions/configure-pages@v5
       - name: 빌드
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: node scripts/build.mjs
       - name: 배포 전 검사
         run: |
           npm i --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
           node scripts/check.mjs
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
